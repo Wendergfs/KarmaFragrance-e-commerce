@@ -1,6 +1,32 @@
-from django.http import JsonResponse
-from django.views import View
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, logout, authenticate
+from .forms import RegisterForm, LoginForm
 
-class UserListView(View):
-    def get(self, request):
-        return JsonResponse({"users": []})
+
+def register_view(request):
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('product_list')
+    else:
+        form = RegisterForm()
+    return render(request, 'users/register.html', {'form': form})
+
+
+def login_view(request):
+    if request.method == 'POST':
+        form = LoginForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            return redirect('product_list')
+    else:
+        form = LoginForm()
+    return render(request, 'users/login.html', {'form': form})
+
+
+def logout_view(request):
+    logout(request)
+    return render(request, 'users/logout.html')

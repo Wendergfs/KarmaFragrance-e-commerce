@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     'orders',
     'ai_assistant',
     'users',
+    'cart',
 ]
 
 

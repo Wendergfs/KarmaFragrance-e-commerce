@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ product.name }}</h2>
+<p>{{ product.description }}</p>
+<p>Price: {{ product.price }}</p>
+<a href="{% url 'add_to_cart' product.pk %}">Add to Cart</a>
+<a href="{% url 'product-list' %}">Back to Products</a>
+{% endblock %}
