@@ -1,5 +1,0 @@
-# data.yaml
-names: ["chanel_no5","dior_sauvage","versace_bottle", "other"]  # adjust to your classes
-nc: 4
-train: ../datasets/perfumes/images/train
-val: ../datasets/perfumes/images/val

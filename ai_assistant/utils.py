@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 from django.conf import settings
-from ultralytics import YOLO
+from ultralytics import YOLO  # Ensure ultralytics is installed
 from PIL import Image, UnidentifiedImageError
 import io
 import os
@@ -16,14 +16,14 @@ if not logger.handlers:
     logger.addHandler(ch)
 
 # === Load model safely ===
-MODEL_PATH = getattr(settings, "AI_ASSISTANT_MODEL_PATH", None)
-DEVICE = getattr(settings, "AI_ASSISTANT_DEVICE", "cpu")
+MODEL_PATH = r"C:\Users\user\Desktop\ecommerce_parfum\ai_assistant\models\ultralytics-main\examples\YOLOv8-Action-Recognition"  # Add the actual .pt file
+DEVICE = "cpu"  # or "cuda" if you have GPU support
 
 MODEL = None
 if MODEL_PATH:
     if os.path.exists(MODEL_PATH):
         try:
-            MODEL = YOLO(str(MODEL_PATH))
+            MODEL = YOLO(MODEL_PATH)
             logger.info(f"✅ YOLO model loaded from {MODEL_PATH} on {DEVICE}")
         except Exception as e:
             logger.error(f"❌ Failed to load YOLO model: {e}")

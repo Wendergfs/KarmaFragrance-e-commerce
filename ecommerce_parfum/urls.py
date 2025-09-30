@@ -11,6 +11,7 @@ from users import views as user_views   # custom user views (login, register, et
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include('products.urls')),  # <--- make sure this exists
 
     # Home / Products
     path('', ProductListView.as_view(), name='product_list'),

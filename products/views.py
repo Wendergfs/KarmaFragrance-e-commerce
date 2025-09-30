@@ -1,3 +1,4 @@
+# products/views.py
 from django.shortcuts import get_object_or_404, render
 from django.views import View
 from .models import Product
@@ -15,3 +16,11 @@ class ProductDetailView(View):
         product = get_object_or_404(Product, pk=pk)
         context = {'product': product}
         return render(request, 'products/product_detail.html', context)
+# Function-based view to add product to cart
+from django.shortcuts import get_object_or_404, redirect
+from .models import Product
+
+def add_to_cart(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    # implement your cart logic here
+    return redirect('product-list')
