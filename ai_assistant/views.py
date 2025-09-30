@@ -1,12 +1,25 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from django.shortcuts import render
+from django.views import View
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 
-class ChatAIView(APIView):
-    permission_classes = [AllowAny]
+from .utils import predict_image_file
 
-    def post(self, request, *args, **kwargs):
-        user_message = request.data.get('message', '')
-        # Simple AI response (replace with real AI logic)
-        response = {"reply": f"You said: {user_message}"}
-        return Response(response)
+@method_decorator(csrf_exempt, name='dispatch')
+class ChatAIView(View):
+    """ AI Assistant view for chat and image detection """
+
+    def get(self, request):
+        return render(request, "ai_assistant/chat.html")
+
+    def post(self, request):
+        message = request.POST.get("message", "")
+        image_file = request.FILES.get("image")
+
+        if image_file:
+            result = predict_image_file(image_file)
+        else:
+            result = {"response": f"Received message: {message}"}
+
+        return JsonResponse(result)

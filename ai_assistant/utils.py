@@ -1,0 +1,72 @@
+import logging
+from pathlib import Path
+from django.conf import settings
+from ultralytics import YOLO
+from PIL import Image, UnidentifiedImageError
+import io
+import os
+
+# === Logging setup ===
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    ch = logging.StreamHandler()
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    ch.setFormatter(formatter)
+    logger.addHandler(ch)
+
+# === Load model safely ===
+MODEL_PATH = getattr(settings, "AI_ASSISTANT_MODEL_PATH", None)
+DEVICE = getattr(settings, "AI_ASSISTANT_DEVICE", "cpu")
+
+MODEL = None
+if MODEL_PATH:
+    if os.path.exists(MODEL_PATH):
+        try:
+            MODEL = YOLO(str(MODEL_PATH))
+            logger.info(f"✅ YOLO model loaded from {MODEL_PATH} on {DEVICE}")
+        except Exception as e:
+            logger.error(f"❌ Failed to load YOLO model: {e}")
+    else:
+        logger.error(f"❌ Model file not found at: {MODEL_PATH}")
+else:
+    logger.error("❌ AI_ASSISTANT_MODEL_PATH not set in settings.py")
+
+
+def predict_image_file(image_file):
+    """
+    Predict uploaded image (InMemoryUploadedFile) using YOLO model.
+    Returns dict with predictions or error message.
+    """
+    if MODEL is None:
+        logger.warning("YOLO model not loaded. Cannot predict.")
+        return {"error": "YOLO model not loaded"}
+
+    try:
+        img_bytes = image_file.read()
+        img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    except UnidentifiedImageError:
+        logger.error("Uploaded file is not a valid image")
+        return {"error": "Invalid image file"}
+    except Exception as e:
+        logger.error(f"Error reading image: {e}")
+        return {"error": str(e)}
+
+    try:
+        results = MODEL.predict(img, device=DEVICE, verbose=False)
+        predictions = []
+        for r in results:
+            for box in r.boxes.data.tolist():
+                # box = [x1, y1, x2, y2, score, class]
+                predictions.append({
+                    "x1": box[0],
+                    "y1": box[1],
+                    "x2": box[2],
+                    "y2": box[3],
+                    "confidence": box[4],
+                    "class": int(box[5])
+                })
+        return {"predictions": predictions}
+    except Exception as e:
+        logger.error(f"Error during prediction: {e}")
+        return {"error": str(e)}

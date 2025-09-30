@@ -1,7 +1,942 @@
 {% extends "base.html" %}
+
+{% block title %}Logged Out - Luxe Parfum{% endblock %}
+
 {% block content %}
-<div class="container mt-4 text-center">
-  <h2>You have been logged out.</h2>
-  <a href="{% url 'login' %}" class="btn btn-primary mt-3">Login Again</a>
+<div class="logout-container">
+    <!-- Background Elements -->
+    <div class="logout-background">
+        <div class="floating-element floating-element-1">
+            <i class="fas fa-spray-can"></i>
+        </div>
+        <div class="floating-element floating-element-2">
+            <i class="fas fa-star"></i>
+        </div>
+        <div class="floating-element floating-element-3">
+            <i class="fas fa-heart"></i>
+        </div>
+        <div class="floating-element floating-element-4">
+            <i class="fas fa-gem"></i>
+        </div>
+    </div>
+
+    <div class="logout-wrapper fade-in">
+        <div class="logout-card">
+            <!-- Success Icon Animation -->
+            <div class="logout-icon-container">
+                <div class="logout-icon">
+                    <div class="icon-circle">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="success-ripple"></div>
+                    <div class="success-ripple delay-1"></div>
+                    <div class="success-ripple delay-2"></div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="logout-content">
+                <h1 class="logout-title">You've Been Logged Out</h1>
+                <p class="logout-message">
+                    Thank you for visiting Luxe Parfum. Your session has been securely ended.
+                </p>
+                <p class="logout-submessage">
+                    We hope you found the perfect fragrance to express your unique essence.
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="logout-actions">
+                <a href="{% url 'login' %}" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Sign In Again</span>
+                    <div class="btn-shine"></div>
+                </a>
+                
+                <a href="{% url 'product_list' %}" class="btn-secondary">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Continue Shopping</span>
+                </a>
+            </div>
+
+            <!-- Additional Options -->
+            <div class="logout-options">
+                <div class="option-item">
+                    <a href="{% url 'register' %}" class="option-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Create Account</span>
+                    </a>
+                </div>
+                <div class="option-divider"></div>
+                <div class="option-item">
+                    <a href="#" class="option-link" onclick="showNewsletterSignup()">
+                        <i class="fas fa-envelope"></i>
+                        <span>Join Newsletter</span>
+                    </a>
+                </div>
+                <div class="option-divider"></div>
+                <div class="option-item">
+                    <a href="#" class="option-link" onclick="showContactInfo()">
+                        <i class="fas fa-headset"></i>
+                        <span>Need Help?</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="logout-features">
+            <h3 class="features-title">Why Choose Luxe Parfum?</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h4>Premium Quality</h4>
+                    <p>Authentic fragrances from world-renowned perfumers</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h4>Fast Delivery</h4>
+                    <p>Express shipping worldwide with secure packaging</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-undo-alt"></i>
+                    </div>
+                    <h4>Easy Returns</h4>
+                    <p>30-day return policy for complete satisfaction</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Proof -->
+        <div class="social-proof">
+            <p class="social-proof-title">Join thousands of satisfied customers</p>
+            <div class="testimonial-preview">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">
+                    "Luxe Parfum has the most exquisite collection. Every fragrance tells a story!"
+                </p>
+                <span class="testimonial-author">- Sarah M., Verified Customer</span>
+            </div>
+        </div>
+    </div>
 </div>
-{% endblock %}
+
+<!-- Newsletter Signup Modal -->
+<div id="newsletterModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Stay Connected</h3>
+            <button class="modal-close" onclick="hideNewsletterSignup()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>Get exclusive offers and be the first to know about new fragrances.</p>
+            <form class="newsletter-form">
+                <input type="email" placeholder="Enter your email address" required>
+                <button type="submit" class="btn-newsletter">
+                    <i class="fas fa-paper-plane"></i>
+                    Subscribe
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Info Modal -->
+<div id="contactModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>We're Here to Help</h3>
+            <button class="modal-close" onclick="hideContactInfo()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="contact-options">
+                <a href="mailto:support@luxeparfum.com" class="contact-option">
+                    <i class="fas fa-envelope"></i>
+                    <span>support@luxeparfum.com</span>
+                </a>
+                <a href="tel:+1234567890" class="contact-option">
+                    <i class="fas fa-phone"></i>
+                    <span>+1 (234) 567-8900</span>
+                </a>
+                <div class="contact-option">
+                    <i class="fas fa-clock"></i>
+                    <span>Mon-Fri: 9AM-6PM EST</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Logout Page Specific Styles */
+.logout-container {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2rem 1rem;
+}
+
+.logout-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.floating-element {
+    position: absolute;
+    color: rgba(212, 175, 55, 0.15);
+    font-size: 2.5rem;
+    animation: floatElement 12s ease-in-out infinite;
+}
+
+.floating-element-1 {
+    top: 15%;
+    left: 8%;
+    animation-delay: 0s;
+}
+
+.floating-element-2 {
+    top: 25%;
+    right: 12%;
+    animation-delay: 3s;
+    font-size: 2rem;
+}
+
+.floating-element-3 {
+    bottom: 35%;
+    left: 15%;
+    animation-delay: 6s;
+    font-size: 1.8rem;
+}
+
+.floating-element-4 {
+    bottom: 20%;
+    right: 20%;
+    animation-delay: 9s;
+    font-size: 2.2rem;
+}
+
+@keyframes floatElement {
+    0%, 100% { 
+        transform: translateY(0px) rotate(0deg) scale(1); 
+        opacity: 0.15; 
+    }
+    25% { 
+        transform: translateY(-20px) rotate(90deg) scale(1.1); 
+        opacity: 0.25; 
+    }
+    50% { 
+        transform: translateY(-35px) rotate(180deg) scale(0.9); 
+        opacity: 0.3; 
+    }
+    75% { 
+        transform: translateY(-15px) rotate(270deg) scale(1.05); 
+        opacity: 0.2; 
+    }
+}
+
+.logout-wrapper {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+}
+
+.logout-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 32px;
+    box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.1),
+        0 12px 40px rgba(31, 38, 135, 0.37);
+    padding: 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+.logout-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, 
+        var(--primary-gold) 0%, 
+        var(--primary-gold-light) 25%, 
+        var(--primary-gold) 50%,
+        var(--primary-gold-light) 75%,
+        var(--primary-gold) 100%);
+    background-size: 300% 100%;
+    animation: shimmer 4s linear infinite;
+}
+
+.logout-icon-container {
+    margin-bottom: 2.5rem;
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+
+.logout-icon {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #28a745, #34ce57);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    box-shadow: 0 15px 35px rgba(40, 167, 69, 0.3);
+    animation: iconBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.5s both;
+}
+
+@keyframes iconBounce {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(-90deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.success-ripple {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100px;
+    height: 100px;
+    border: 3px solid rgba(40, 167, 69, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: ripple 2s ease-out infinite;
+}
+
+.success-ripple.delay-1 {
+    animation-delay: 0.5s;
+}
+
+.success-ripple.delay-2 {
+    animation-delay: 1s;
+}
+
+@keyframes ripple {
+    0% {
+        width: 100px;
+        height: 100px;
+        opacity: 1;
+    }
+    100% {
+        width: 200px;
+        height: 200px;
+        opacity: 0;
+    }
+}
+
+.logout-content {
+    margin-bottom: 3rem;
+}
+
+.logout-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--primary-dark), var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 0.8s ease-out 0.8s both;
+}
+
+.logout-message {
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+    animation: fadeInUp 0.8s ease-out 1s both;
+}
+
+.logout-submessage {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.6;
+    animation: fadeInUp 0.8s ease-out 1.2s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logout-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.8s ease-out 1.4s both;
+}
+
+.btn-primary, .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-width: 180px;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, var(--primary-gold), var(--primary-gold-light));
+    color: var(--primary-dark);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(212, 175, 55, 0.4);
+    color: var(--primary-dark);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    border: 2px solid rgba(212, 175, 55, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: var(--primary-gold);
+    transform: translateY(-2px);
+    color: var(--text-primary);
+}
+
+.btn-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.6s ease;
+}
+
+.btn-primary:hover .btn-shine {
+    left: 100%;
+}
+
+.logout-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.8s ease-out 1.6s both;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+}
+
+.option-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+}
+
+.option-link:hover {
+    color: var(--primary-gold);
+    background: rgba(212, 175, 55, 0.1);
+    transform: translateY(-1px);
+}
+
+.option-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.logout-features {
+    margin-top: 3rem;
+    padding: 2.5rem 2rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 24px;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    animation: fadeInUp 0.8s ease-out 1.8s both;
+}
+
+.features-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.feature-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, var(--primary-gold), var(--primary-gold-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--primary-dark);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.2);
+}
+
+.feature-card h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+}
+
+.feature-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.social-proof {
+    margin-top: 2rem;
+    text-align: center;
+    animation: fadeInUp 0.8s ease-out 2s both;
+}
+
+.social-proof-title {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.testimonial-preview {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 2rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.stars {
+    color: #ffd700;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.testimonial-text {
+    font-style: italic;
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.testimonial-author {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--primary-dark);
+    font-family: 'Playfair Display', serif;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--text-light);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    color: var(--primary-gold);
+    background: rgba(212, 175, 55, 0.1);
+}
+
+.newsletter-form {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.newsletter-form input {
+    flex: 1;
+    padding: 0.875rem;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.newsletter-form input:focus {
+    border-color: var(--primary-gold);
+}
+
+.btn-newsletter {
+    padding: 0.875rem 1.5rem;
+    background: linear-gradient(45deg, var(--primary-gold), var(--primary-gold-light));
+    border: none;
+    border-radius: 10px;
+    color: var(--primary-dark);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-newsletter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+}
+
+.contact-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.contact-option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.contact-option:hover {
+    background: rgba(212, 175, 55, 0.1);
+    transform: translateY(-2px);
+    color: var(--text-primary);
+}
+
+.contact-option i {
+    width: 20px;
+    color: var(--primary-gold);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .logout-container {
+        padding: 1rem;
+    }
+    
+    .logout-card {
+        padding: 2.5rem 2rem;
+        border-radius: 24px;
+    }
+    
+    .logout-title {
+        font-size: 2rem;
+    }
+    
+    .logout-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-primary, .btn-secondary {
+        width: 100%;
+        max-width: 280px;
+    }
+    
+    .logout-options {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .option-divider {
+        display: none;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .newsletter-form {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .logout-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+    }
+    
+    .logout-title {
+        font-size: 1.8rem;
+    }
+    
+    .modal-content {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+// Modal functionality
+function showNewsletterSignup() {
+    document.getElementById('newsletterModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function hideNewsletterSignup() {
+    document.getElementById('newsletterModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+function showContactInfo() {
+    document.getElementById('contactModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function hideContactInfo() {
+    document.getElementById('contactModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Newsletter form submission
+document.addEventListener('DOMContentLoaded', function() {
+    const newsletterForm = document.querySelector('.newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            
+            if (email) {
+                // Show success message
+                if (typeof ParfumStore !== 'undefined' && ParfumStore.notifications) {
+                    ParfumStore.notifications.success('Thank you for subscribing to our newsletter!');
+                } else {
+                    alert('Thank you for subscribing to our newsletter!');
+                }
+                
+                hideNewsletterSignup();
+                this.reset();
+            }
+        });
+    }
+    
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+    });
+    
+    // Escape key to close modals
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.style.display = 'none';
+            });
+            document.body.style.overflow = 'auto';
+        }
+    });
+});
+
+// Auto-redirect countdown (optional)
+let countdownTimer;
+function startAutoRedirect(seconds = 30) {
+    const logoutCard = document.querySelector('.logout-card');
+    const countdownElement = document.createElement('div');
+    countdownElement.className = 'auto-redirect';
+    countdownElement.style.cssText = `
+        margin-top: 2rem;
+        padding: 1rem;
+        background: rgba(255, 193, 7, 0.1);
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        border-radius: 10px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        text-align: center;
+    `;
+    
+    logoutCard.appendChild(countdownElement);
+    
+    function updateCountdown() {
+        if (seconds > 0) {
+            countdownElement.innerHTML = `
+                <i class="fas fa-clock"></i>
+                Redirecting to products page in <strong>${seconds}</strong> seconds
+                <button onclick="clearInterval(countdownTimer); countdownElement.remove();" 
+                        style="margin-left: 1rem; background: none; border: 1px solid currentColor; 
+                               padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">
+                    Cancel
+                </button>
+            `;
+            seconds--;
+        } else {
+            window.location.href = "{% url 'product_list' %}";
+        }
+    }
+    
+    updateCountdown();
+    countdownTimer = setInterval(updateCountdown, 1000);
+}
+
+// Initialize page animations
+window.addEventListener('load', function() {
+    // Trigger entrance animations
+    setTimeout(() => {
+        document.querySelector('.logout-wrapper').classList.add('fade-in');
