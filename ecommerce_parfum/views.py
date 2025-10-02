@@ -1,4 +1,3 @@
-import json
 import requests
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
@@ -6,6 +5,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.views import View
 from django.http import JsonResponse
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
 
 # Products
 from products.models import Product
@@ -15,6 +16,7 @@ from cart.models import Cart, CartItem
 
 # AI Assistant
 from django.conf import settings
+
 
 # -------------------------------
 # User Views
@@ -26,7 +28,7 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
-            return redirect("/")
+            return redirect("product_list")
         else:
             messages.error(request, "Invalid username or password")
     return render(request, "users/login.html")
@@ -53,14 +55,15 @@ def register_view(request):
 
         user = User.objects.create_user(username=username, email=email, password=password)
         login(request, user)
-        return redirect("/")
+        return redirect("product_list")
 
     return render(request, "users/register.html")
 
 
 def logout_view(request):
     logout(request)
-    return redirect("/login/")
+    return redirect("login")
+
 
 # -------------------------------
 # Product Views
@@ -80,6 +83,7 @@ class ProductDetailView(View):
 # -------------------------------
 # Cart Views
 # -------------------------------
+@method_decorator(login_required, name="dispatch")
 class CartView(View):
     def get(self, request):
         cart, _ = Cart.objects.get_or_create(user=request.user)
@@ -87,15 +91,22 @@ class CartView(View):
         return render(request, "cart/cart_detail.html", {"cart_items": items})
 
 
+@method_decorator(login_required, name="dispatch")
 class AddToCartView(View):
     def get(self, request, product_id):
         cart, _ = Cart.objects.get_or_create(user=request.user)
         product = get_object_or_404(Product, pk=product_id)
-        CartItem.objects.create(cart=cart, product=product, quantity=1)
+
+        item, created = CartItem.objects.get_or_create(cart=cart, product=product)
+        if not created:
+            item.quantity += 1
+            item.save()
+
         messages.success(request, f"Added {product.name} to cart")
         return redirect("cart_detail")
 
 
+@method_decorator(login_required, name="dispatch")
 class RemoveFromCartView(View):
     def get(self, request, product_id):
         cart = get_object_or_404(Cart, user=request.user)
@@ -109,10 +120,6 @@ class RemoveFromCartView(View):
 # AI Assistant Views
 # -------------------------------
 class ChatAIView(View):
-    """
-    Accepts POST requests with a 'message' or 'image_url'.
-    Sends to AI model service and returns JSON response.
-    """
     def get(self, request):
         return render(request, "ai_assistant/chat.html")
 
@@ -127,15 +134,15 @@ class ChatAIView(View):
             files["file"] = image_url.read()
 
         try:
-            # Send request to AI model service
             response = requests.post(
                 settings.AI_ASSISTANT_API_URL,
                 data=data,
                 files=files if files else None,
                 timeout=20
             )
+            response.raise_for_status()
             response_data = response.json()
         except requests.RequestException as e:
-            response_data = {"error": str(e)}
+            response_data = {"error": f"AI service unavailable: {str(e)}"}
 
         return JsonResponse(response_data)

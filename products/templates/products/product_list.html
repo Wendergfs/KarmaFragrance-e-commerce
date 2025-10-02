@@ -1,13 +1,45 @@
 {% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+
 {% block content %}
-<h2>Products</h2>
-<div class="products">
-    {% for product in products %}
-    <div class="product">
-        <h3><a href="{% url 'product-detail' product.pk %}">{{ product.name }}</a></h3>
-        <p>Price: {{ product.price }}</p>
-        <a href="{% url 'add_to_cart' product.pk %}">Add to Cart</a>
+<div class="container">
+    <h1 class="my-4">Our Products</h1>
+
+    <div class="row">
+        {% for product in products %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <!-- Product Image -->
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                {% else %}
+                <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="No Image">
+                {% endif %}
+
+                <div class="card-body">
+                    <!-- Product Name with detail link -->
+                    <h5 class="card-title">
+                            {{ product.name }}
+                        </a>
+                    </h5>
+
+                    <!-- Product Price -->
+                    <p class="card-text">
+                        Price: ${{ product.price }}
+                    </p>
+                </div>
+
+                <div class="card-footer text-center">
+                    <!-- Add to Cart button -->
+                        Add to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p>No products available at the moment.</p>
+        {% endfor %}
     </div>
-    {% endfor %}
 </div>
 {% endblock %}

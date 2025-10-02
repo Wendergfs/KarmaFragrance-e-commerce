@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import TemplateView
 
 # Import views
 from products.views import ProductListView, ProductDetailView
@@ -11,7 +12,6 @@ from users import views as user_views   # custom user views (login, register, et
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('products.urls')),  # <--- make sure this exists
 
     # Home / Products
     path('', ProductListView.as_view(), name='product_list'),
@@ -24,14 +24,17 @@ urlpatterns = [
 
     # Users
     path("login/", user_views.login_view, name="login"),
-    path("register/", user_views.register_view, name="register"),   # ✅ add register
-    path("logout/", user_views.logout_view, name="logout"),         # ✅ add logout
+    path("register/", user_views.register_view, name="register"),
+    path("logout/", user_views.logout_view, name="logout"),
 
     # Allauth (social login)
-    path("accounts/", include("allauth.urls")),  # ✅ enables /accounts/google/login/, etc.
+    path("accounts/", include("allauth.urls")),
 
     # AI Assistant
     path('ai/', ChatAIView.as_view(), name='chat_ai'),
+
+    # ✅ Debug route to view base.html directly
+    path("base/", TemplateView.as_view(template_name="base.html"), name="base"),
 ]
 
 # Serve media files during development
