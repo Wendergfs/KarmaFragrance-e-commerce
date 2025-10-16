@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Recent Detections</title>
+</head>
+<body>
+<h1>Recent Detections</h1>
+<ul>
+{% for item in items %}
+<li>
+{{ item.created_at }} - <a href="{{ item.image.url }}">image</a>
+<pre>{{ item.detections|safe }}</pre>
+</li>
+{% empty %}
+<li>No detections yet.</li>
+{% endfor %}
+</ul>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">My Orders</h2>
+  <ul class="list-group">
+    {% for order in orders %}
+      <li class="list-group-item">
+        <strong>Order #{{ order.id }}</strong> - {{ order.product.name }} <br>
+        <small class="text-muted">Quantity: {{ order.quantity }} | Date: {{ order.created_at }}</small>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">No orders yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+train: datasets/perfumes/images/train
+val: datasets/perfumes/images/val
+nc: 1  # number of classes
+names: ["perfume"]

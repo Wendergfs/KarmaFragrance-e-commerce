@@ -1,0 +1,17 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>AI Detection - Upload</title>
+<script src="{% static 'ai_assistant/detect.js' %}"></script>
+</head>
+<body>
+<h1>Upload image for detection</h1>
+<form id="upload-form">
+<input type="file" id="image-file" name="image" accept="image/*" />
+<button type="submit">Upload & Detect</button>
+</form>
+<div id="result"></div>
+</body>
+</html>
