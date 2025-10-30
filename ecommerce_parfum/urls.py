@@ -11,7 +11,8 @@ from ai_assistant.views import ChatAIView
 from users import views as user_views   # custom user views (login, register, etc.)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("dashboard/", include("dashboard.urls", namespace="dashboard")),
+    path("admin/", admin.site.urls),
 
     # Home / Products
     path('', ProductListView.as_view(), name='product_list'),
@@ -36,6 +37,8 @@ urlpatterns = [
 
     # ✅ Debug route to view base.html directly
     path("base/", TemplateView.as_view(template_name="base.html"), name="base"),
+    
+    path('orders/', include('orders.urls')),
 ]
 
 # Serve media files during development

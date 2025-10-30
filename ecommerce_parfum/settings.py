@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'allauth.socialaccount.providers.facebook',
     'allauth.socialaccount.providers.apple',
+    'dashboard',
 ]
 
 # -------------------------------
@@ -94,7 +95,12 @@ DATABASES = {
     }
 }
 
+<<<<<<< Updated upstream
 # -------------------------------
+=======
+AUTH_USER_MODEL = 'users.CustomUser'
+
+>>>>>>> Stashed changes
 # Password validation
 # -------------------------------
 AUTH_PASSWORD_VALIDATORS = [
