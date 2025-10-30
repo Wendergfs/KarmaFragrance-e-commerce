@@ -1,18 +1,10 @@
 import logging
 from pathlib import Path
-<<<<<<< HEAD
-from django.conf import settings
-from ultralytics import YOLO  # Ensure ultralytics is installed
-from PIL import Image, UnidentifiedImageError
-import io
-import os
-=======
 from ultralytics import YOLO
 from PIL import Image, UnidentifiedImageError
 import io
 import os
 from django.conf import settings
->>>>>>> aziz
 
 # === Logging setup ===
 logger = logging.getLogger(__name__)
@@ -23,26 +15,6 @@ if not logger.handlers:
     ch.setFormatter(formatter)
     logger.addHandler(ch)
 
-<<<<<<< HEAD
-# === Load model safely ===
-MODEL_PATH = r"C:\Users\user\Desktop\ecommerce_parfum\ai_assistant\models\ultralytics-main\examples\YOLOv8-Action-Recognition"  # Add the actual .pt file
-DEVICE = "cpu"  # or "cuda" if you have GPU support
-
-MODEL = None
-if MODEL_PATH:
-    if os.path.exists(MODEL_PATH):
-        try:
-            MODEL = YOLO(MODEL_PATH)
-            logger.info(f"✅ YOLO model loaded from {MODEL_PATH} on {DEVICE}")
-        except Exception as e:
-            logger.error(f"❌ Failed to load YOLO model: {e}")
-    else:
-        logger.error(f"❌ Model file not found at: {MODEL_PATH}")
-else:
-    logger.error("❌ AI_ASSISTANT_MODEL_PATH not set in settings.py")
-
-
-=======
 MODEL_PATH = getattr(settings, "AI_ASSISTANT_MODEL_PATH", None)
 DEVICE = getattr(settings, "AI_ASSISTANT_DEVICE", "cpu")
 MODEL = None
@@ -68,7 +40,6 @@ if MODEL_PATH:
 else:
     logger.error("❌ AI_ASSISTANT_MODEL_PATH not set in settings.py")
 
->>>>>>> aziz
 def predict_image_file(image_file):
     """
     Predict uploaded image (InMemoryUploadedFile) using YOLO model.

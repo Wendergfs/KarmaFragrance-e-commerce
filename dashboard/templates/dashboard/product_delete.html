@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Delete Product{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-danger rounded-4 p-4">
+        <h2 class="text-center text-danger mb-4">
+            <i class="bi bi-exclamation-triangle"></i> Confirm Deletion
+        </h2>
+
+        <p class="text-center fs-5">
+            Are you sure you want to delete the product:
+            <strong class="text-dark">"{{ product.name }}"</strong>?
+        </p>
+
+        <form method="POST" class="text-center mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Yes, Delete
+            </button>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary ms-2">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

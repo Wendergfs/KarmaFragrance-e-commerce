@@ -95,12 +95,8 @@ DATABASES = {
     }
 }
 
-<<<<<<< Updated upstream
-# -------------------------------
-=======
 AUTH_USER_MODEL = 'users.CustomUser'
 
->>>>>>> Stashed changes
 # Password validation
 # -------------------------------
 AUTH_PASSWORD_VALIDATORS = [
