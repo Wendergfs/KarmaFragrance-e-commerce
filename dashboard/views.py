@@ -6,7 +6,10 @@ from django.contrib.auth import get_user_model
 from dashboard.forms import ProductForm, UserForm
 from orders.forms import OrderForm, OrderItemFormSet
 from products.models import Product
-from orders.models import Order
+from orders.models import Order, OrderItem
+from django.forms import inlineformset_factory
+
+
 
 User = get_user_model()
 
