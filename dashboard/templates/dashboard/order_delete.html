@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Delete Order{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+    <h2 class="fw-bold text-danger mb-4">
+        <i class="bi bi-trash"></i> Delete Order
+    </h2>
+
+    <p>Are you sure you want to delete order #{{ order.id }} placed by <strong>{{ order.user.username }}</strong>?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger me-2">
+            <i class="bi bi-check-circle"></i> Yes, Delete
+        </button>
+        <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

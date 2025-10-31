@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="fw-bold text-primary mb-4">
+        <i class="bi bi-plus-circle"></i> Create New Order
+    </h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="card shadow-sm p-4 rounded-4 mb-4">
+            <h5 class="mb-3">Order Details</h5>
+
+            <!-- User Selection -->
+            <div class="mb-3">
+                <label for="id_user" class="form-label">Customer</label>
+                {{ form.user }}
+                {% if form.user.errors %}
+                    <div class="text-danger">{{ form.user.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Status Selection -->
+            <div class="mb-3">
+                <label for="id_status" class="form-label">Order Status</label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                    <div class="text-danger">{{ form.status.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Is Paid -->
+            <div class="form-check mb-3">
+                {{ form.is_paid }}
+                <label class="form-check-label" for="id_is_paid">Paid</label>
+                {% if form.is_paid.errors %}
+                    <div class="text-danger">{{ form.is_paid.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="card shadow-sm p-4 rounded-4 mb-4">
+            <h5 class="mb-3">Products</h5>
+            {{ formset.management_form }}
+            {% for form in formset %}
+                <div class="row align-items-end mb-3 border-bottom pb-2">
+                    <div class="col-md-5">
+                        <label class="form-label">Product</label>
+                        {{ form.product }}
+                        {% if form.product.errors %}
+                            <div class="text-danger">{{ form.product.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Quantity</label>
+                        {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="text-danger">{{ form.quantity.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Price</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}
+                            <div class="text-danger">{{ form.price.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-1 text-end">
+                        {% if form.instance.pk %}
+                            <label>&nbsp;</label>
+                            {{ form.DELETE }}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+
+            <button type="button" class="btn btn-outline-primary mb-3" id="add-item">
+                <i class="bi bi-plus-circle"></i> Add Another Product
+            </button>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Orders
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> Create Order
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Add JS to dynamically add extra order items (requires formset prefix)
+    document.getElementById("add-item").addEventListener("click", function() {
+        let totalForms = document.getElementById("id_form-TOTAL_FORMS");
+        let currentCount = parseInt(totalForms.value);
+        let formCopy = document.querySelectorAll(".row.align-items-end")[0].cloneNode(true);
+
+        // Clear values
+        formCopy.querySelectorAll("input, select").forEach(function(input){
+            input.value = "";
+        });
+
+        // Update form index
+        formCopy.innerHTML = formCopy.innerHTML.replace(/form-0/g, `form-${currentCount}`);
+
+        totalForms.value = currentCount + 1;
+
+        document.querySelector(".card.shadow-sm .row.align-items-end").parentNode.appendChild(formCopy);
+    });
+</script>
+{% endblock %}
