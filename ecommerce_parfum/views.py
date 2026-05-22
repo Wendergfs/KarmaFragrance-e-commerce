@@ -7,6 +7,8 @@ from django.views import View
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
+from django.views.decorators.http import require_POST
+
 
 # Products
 from products.models import Product
@@ -54,7 +56,7 @@ def register_view(request):
             return redirect("register")
 
         user = User.objects.create_user(username=username, email=email, password=password)
-        login(request, user)
+        login(request, user,backend='django.contrib.auth.backends.ModelBackend')
         return redirect("product_list")
 
     return render(request, "users/register.html")
@@ -146,3 +148,35 @@ class ChatAIView(View):
             response_data = {"error": f"AI service unavailable: {str(e)}"}
 
         return JsonResponse(response_data)
+
+def home_view(request):
+    # safe detection: si le champ is_featured existe, on le filtre,
+    # sinon on tombe sur un fallback générique (les 8 premiers produits).
+    try:
+        field_names = [f.name for f in Product._meta.get_fields()]
+        if "is_featured" in field_names:
+            featured_products = Product.objects.filter(is_featured=True)[:8]
+        else:
+            featured_products = Product.objects.all()[:8]
+    except Exception:
+        # en cas d'erreur DB inattendue, afficher quelque chose quand même
+        featured_products = Product.objects.all()[:8]
+
+    return render(request, "home.html", {
+        "featured_products": featured_products
+    })
+@require_POST
+def newsletter_subscribe(request):
+    email = request.POST.get('email', '').strip()
+    if email:
+        # ici tu peux plus tard sauvegarder dans un modèle ou envoyer à un service
+        messages.success(request, "Merci ! Votre email a été enregistré pour la newsletter.")
+    else:
+        messages.error(request, "Veuillez saisir une adresse email valide.")
+    return redirect('home')
+
+def karmabot_page(request):
+    return render(request, "karmabot.html")
+
+def karmadetector_page(request):
+    return render(request, "karmadetector.html")
