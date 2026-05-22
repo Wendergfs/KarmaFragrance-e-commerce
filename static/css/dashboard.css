@@ -1,0 +1,6 @@
+/* static/css/dashboard.css */
+.stat-card { background: #fff; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+.stat-value { font-size: 1.6rem; font-weight: 700; color: #0A2342; }
+.stat-label { font-size: .85rem; color: #6b7280; }
+.product-name { color:#243b63; font-weight:600; }
+.table td, .table th { vertical-align: middle; }
