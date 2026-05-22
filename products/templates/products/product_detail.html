@@ -1,8 +1,417 @@
 {% extends "base.html" %}
+{% load static %}
+{% block title %}{{ product.name }} — Karma Fragrance{% endblock %}
+
 {% block content %}
-<h2>{{ product.name }}</h2>
-<p>{{ product.description }}</p>
-<p>Price: {{ product.price }}</p>
-<a href="{% url 'add_to_cart' product.pk %}">Add to Cart</a>
-<h3><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+<section class="container py-5">
+  <div class="product-wrap">
+    <div class="left">
+      <div class="main-img">
+        {% if product.image %}
+          <img id="mainImg" src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+          <div class="no-img">No image</div>
+        {% endif %}
+      </div>
+
+      {% if product.images.all %}
+      <div class="thumbs">
+        <button class="thumb" data-src="{{ product.image.url }}"><img src="{{ product.image.url }}" alt=""></button>
+        {% for img in product.images.all %}
+          <button class="thumb" data-src="{{ img.image.url }}"><img src="{{ img.image.url }}" alt=""></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="right">
+      <h1 class="title">{{ product.name }}</h1>
+      <div class="meta">
+        <span class="price">${{ product.price|floatformat:2 }}</span>
+        <span class="stock {% if product.stock %}in{% else %}out{% endif %}">
+          {% if product.stock %}In stock ({{ product.stock }}){% else %}Out of stock{% endif %}
+        </span>
+      </div>
+      <p style="font-size:.75rem; letter-spacing:.12em; color:#6b7280;">
+        KARMA FRAGRANCE • EAU DE PARFUM
+      </p>
+      
+      <p class="desc mb-4">{{ product.description }}</p>
+
+      <form id="productAddForm" method="post" action="{% url 'add_to_cart' product.id %}">
+        {% csrf_token %}
+        <div class="d-flex gap-2 align-items-center mb-3">
+          <div class="qty">
+            <button type="button" id="minus">−</button>
+            <input type="number" name="quantity" id="qty" value="1" min="1" max="{{ product.stock|default:999 }}">
+            <button type="button" id="plus">+</button>
+          </div>
+          <button type="submit" id="addBtn" class="btn btn-primary">
+            <i class="fas fa-cart-plus me-1"></i> Add to cart
+          </button>
+          <a href="{% url 'cart:checkout' %}" class="btn btn-outline">Buy now</a>
+        </div>
+      </form>
+
+      <!-- Tabs -->
+      <div class="tabs mt-3">
+        
+      </div>
+      <div class="tab-contents mt-2">
+        <div class="tab-content" id="tabDesc">{{ product.description|linebreaks }}</div>
+        <div class="tab-content hidden" id="tabDetails">
+          <ul>
+            <li>Category: {{ product.category.name|default:"-" }}</li>
+            <li>SKU: {{ product.pk }}</li>
+            <li>Added: {{ product.created_at|date:"F j, Y" }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related -->
+  {% if related_products %}
+  <h3 class="mt-5">Related</h3>
+  <div class="related-grid">
+    {% for p in related_products %}
+    <a class="related-card" href="{% url 'product_detail' p.pk %}">
+      {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% endif %}
+      <div class="rc-info">
+        <div class="rc-name">{{ p.name|truncatechars:40 }}</div>
+        <div class="rc-price">${{ p.price|floatformat:2 }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===============================
+   GLOBAL
+================================ */
+body {
+  background: radial-gradient(circle at top, #f9fafb, #eef2f7 70%);
+}
+
+.container {
+  max-width: 1200px;
+}
+
+/* ===============================
+   LAYOUT
+================================ */
+.product-wrap {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .product-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===============================
+   LEFT – VISUAL
+================================ */
+.left {
+  position: sticky;
+  top: 110px;
+}
+
+.main-img {
+  background: linear-gradient(180deg, #ffffff, #f6f7fb);
+  border-radius: 22px;
+  padding: 2rem;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 30px 80px rgba(15,23,42,.12),
+    inset 0 0 0 1px rgba(255,255,255,.6);
+}
+
+.main-img img {
+  max-height: 520px;
+  object-fit: contain;
+  transition: transform .35s ease;
+}
+
+.main-img:hover img {
+  transform: scale(1.04);
+}
+
+/* thumbnails */
+.thumbs {
+  display: flex;
+  gap: .7rem;
+  margin-top: 1rem;
+}
+
+.thumb img {
+  width: 74px;
+  height: 74px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.thumb:hover img {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(0,0,0,.15);
+}
+
+/* ===============================
+   RIGHT – INFO
+================================ */
+.right {
+  background: rgba(255,255,255,.75);
+  backdrop-filter: blur(20px);
+  border-radius: 26px;
+  padding: 2.4rem;
+  box-shadow:
+    0 20px 60px rgba(15,23,42,.14),
+    inset 0 0 0 1px rgba(255,255,255,.6);
+}
+
+.title {
+  font-family: "Playfair Display", serif;
+  font-size: 2.1rem;
+  color: #0f172a;
+  margin-bottom: .6rem;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.price {
+  font-size: 1.8rem;
+  font-weight: 800;
+  background: linear-gradient(90deg,#d4af37,#f5e7b0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stock {
+  font-size: .85rem;
+  padding: .3rem .6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.stock.in {
+  background: rgba(34,197,94,.12);
+  color: #166534;
+}
+
+.stock.out {
+  background: rgba(239,68,68,.12);
+  color: #7f1d1d;
+}
+
+/* description */
+.desc {
+  color: #475569;
+  line-height: 1.6;
+}
+
+/* ===============================
+   ACTIONS
+================================ */
+.qty {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  overflow: hidden;
+  background: white;
+  box-shadow: inset 0 0 0 1px rgba(15,23,42,.1);
+}
+
+.qty button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.qty input {
+  width: 56px;
+  border: none;
+  text-align: center;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg,#6b21a8,#db2777);
+  border: none;
+  padding: .6rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: white;
+  box-shadow: 0 10px 30px rgba(107,33,168,.35);
+}
+
+.btn-outline {
+  border-radius: 999px;
+  padding: .55rem 1.1rem;
+  border: 1px solid rgba(15,23,42,.15);
+  background: transparent;
+}
+
+/* ===============================
+   TABS
+================================ */
+.tabs {
+  display: flex;
+  gap: .6rem;
+  margin-top: 1.8rem;
+}
+
+.tab {
+  padding: .45rem .8rem;
+  border-radius: 999px;
+  font-size: .9rem;
+  cursor: pointer;
+  background: rgba(15,23,42,.05);
+}
+
+.tab.active {
+  background: linear-gradient(90deg,#6b21a8,#db2777);
+  color: white;
+}
+
+.tab-content {
+  margin-top: 1rem;
+  color: #475569;
+}
+
+.hidden { display: none; }
+
+/* ===============================
+   RELATED
+================================ */
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
+  gap: 1.4rem;
+  margin-top: 1.4rem;
+}
+
+.related-card {
+  background: white;
+  border-radius: 18px;
+  padding: 1rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 14px 30px rgba(15,23,42,.1);
+  transition: transform .25s ease;
+}
+
+.related-card:hover {
+  transform: translateY(-6px);
+}
+
+.related-card img {
+  height: 120px;
+  object-fit: contain;
+}
+
+.rc-name {
+  font-weight: 600;
+  margin-top: .6rem;
+}
+
+.rc-price {
+  color: #6b21a8;
+  font-weight: 700;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  function getCookie(name) {
+    const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+  }
+
+  // thumbs swap
+  document.querySelectorAll('.thumb').forEach(b => b.addEventListener('click', function(){
+    const src = this.dataset.src;
+    const main = document.getElementById('mainImg');
+    if (main && src) {
+      main.style.transform = 'scale(.98)';
+      setTimeout(()=> { main.src = src; main.style.transform = 'scale(1)'; }, 120);
+    }
+  }));
+
+  // qty controls
+  const minus = document.getElementById('minus'), plus = document.getElementById('plus'), qty = document.getElementById('qty');
+  if (minus && plus && qty) {
+    minus.addEventListener('click', ()=> qty.value = Math.max(1, Number(qty.value) - 1));
+    plus.addEventListener('click', ()=> qty.value = Math.min(Number(qty.max || 999), Number(qty.value) + 1));
+  }
+
+  // AJAX add to cart (progressive)
+  const form = document.getElementById('productAddForm'), addBtn = document.getElementById('addBtn');
+  if (form && addBtn && window.fetch) {
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const url = form.action;
+      const q = parseInt(qty.value || 1, 10);
+      addBtn.disabled = true;
+      const oldText = addBtn.innerHTML;
+      addBtn.innerHTML = 'Adding…';
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ quantity: q })
+      }).then(r => r.json()).then(data => {
+        if (data && data.success) {
+          const badge = document.getElementById('cartBadge');
+          if (badge) badge.textContent = data.cart_count ?? badge.textContent;
+          addBtn.innerHTML = 'Added ✓';
+        } else {
+          addBtn.innerHTML = 'Error';
+        }
+      }).catch(err => {
+        console.error(err);
+        addBtn.innerHTML = 'Error';
+      }).finally(()=> {
+        setTimeout(()=> { addBtn.disabled = false; addBtn.innerHTML = oldText; }, 900);
+      });
+    });
+  }
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+    const key = this.dataset.tab;
+    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.add('hidden'));
+    const el = document.getElementById('tab' + key.charAt(0).toUpperCase() + key.slice(1));
+    if (el) el.classList.remove('hidden');
+  }));
+})();
+</script>
 {% endblock %}

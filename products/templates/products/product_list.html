@@ -1,45 +1,399 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Products{% endblock %}
+{% block title %}Nos Parfums — Karma Fragrance{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================
+   LAYOUT
+========================= */
+main {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  color: #222;
+}
+
+.container-narrow {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 20px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* =========================
+   HERO CATALOGUE
+========================= */
+.catalog-hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.catalog-hero h1 {
+  font-size: 42px;
+  color: #0f172a;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+
+.catalog-hero p {
+  color: #4b5563;
+  font-size: 17px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* =========================
+   FILTER BAR
+========================= */
+.catalog-filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.filter-btn {
+  border: 1px solid rgba(15,23,42,.15);
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.filter-btn:hover {
+  background: rgba(107,33,168,.08);
+}
+
+.filter-btn.active {
+  background: linear-gradient(90deg,#6b21a8,#db2777);
+  color: white;
+  border-color: transparent;
+}
+
+/* =========================
+   PRODUCT GRID
+========================= */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 28px;
+}
+
+/* =========================
+   PRODUCT CARD
+========================= */
+.catalog-card {
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(12,18,30,.06);
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.catalog-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 26px 60px rgba(12,18,30,.12);
+}
+
+/* Image */
+.card-image {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(180deg,#f8fafc,#ffffff);
+}
+
+.card-image img {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  transition: transform .3s ease;
+}
+
+.catalog-card:hover img {
+  transform: scale(1.08);
+}
+
+/* Body */
+.card-body {
+  padding: 18px;
+  text-align: center;
+}
+
+.product-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.product-name a {
+  text-decoration: none;
+  color: #0f172a;
+}
+
+.product-price {
+  color: #6b21a8;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+/* CTA */
+.btn-add {
+  width: 100%;
+  padding: 8px 0;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg,#f97316,#fb7185);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+
+.btn-add:hover {
+  transform: scale(1.03);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 768px) {
+  .catalog-hero h1 {
+    font-size: 32px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  .card-image img {
+    width: 120px;
+    height: 120px;
+  }
+}
+/* =========================
+   FILTER FORM (PRO)
+========================= */
+.catalog-filters {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr .8fr .8fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 42px;
+}
+
+.filter-input,
+.filter-select {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(15,23,42,.15);
+  font-size: 14px;
+  outline: none;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  border-color: #6b21a8;
+}
+
+.filter-input.price {
+  max-width: 120px;
+}
+
+.filter-submit {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg,#6b21a8,#db2777);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .catalog-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1 class="my-4">Our Products</h1>
+<main class="container-narrow">
 
-    <div class="row">
-        {% for product in products %}
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <!-- Product Image -->
-                {% if product.image %}
-                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
-                {% else %}
-                <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="No Image">
-                {% endif %}
+  <!-- HERO -->
+  <section class="catalog-hero">
+    <h1>Nos Parfums</h1>
+    <p>
+      Découvrez notre collection de fragrances artisanales,
+      pensées pour laisser une empreinte inoubliable.
+    </p>
+  </section>
 
-                <div class="card-body">
-                    <!-- Product Name with detail link -->
-                    <h5 class="card-title">
-                            {{ product.name }}
-                        </a>
-                    </h5>
+  <!-- FILTERS (UI ready) -->
+  <form method="get" class="catalog-filters">
 
-                    <!-- Product Price -->
-                    <p class="card-text">
-                        Price: ${{ product.price }}
-                    </p>
-                </div>
+    <!-- Recherche -->
+    <input
+      type="text"
+      name="q"
+      placeholder="Rechercher un parfum…"
+      value="{{ query }}"
+      class="filter-input"
+    >
+  
+    <!-- Catégories -->
+    <select name="category" class="filter-select">
+      <option value="">Toutes les catégories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}"
+          {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+          {{ cat.name }}
+        </option>
+      {% endfor %}
+    </select>
+  
+    <!-- Prix min -->
+    <input
+      type="number"
+      name="min_price"
+      placeholder="Prix min"
+      value="{{ min_price }}"
+      class="filter-input price"
+      min="0"
+      step="0.01"
+    >
+  
+    <!-- Prix max -->
+    <input
+      type="number"
+      name="max_price"
+      placeholder="Prix max"
+      value="{{ max_price }}"
+      class="filter-input price"
+      min="0"
+      step="0.01"
+    >
+  
+    <!-- Submit -->
+    <button type="submit" class="filter-submit">
+      Filtrer
+    </button>
+  
+  </form>
+  
 
-                <div class="card-footer text-center">
-                    <!-- Add to Cart button -->
-                        Add to Cart
-                    </a>
-                </div>
-            </div>
+  <!-- PRODUCT GRID -->
+  <section class="catalog-grid">
+    {% for product in products %}
+      <article class="catalog-card">
+
+        <a href="{% url 'product_detail' product.pk %}" class="card-image">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% endif %}
+        </a>
+
+        <div class="card-body">
+          <h3 class="product-name">
+            <a href="{% url 'product_detail' product.pk %}">
+              {{ product.name }}
+            </a>
+          </h3>
+
+          <div class="product-price">
+            {{ product.price|floatformat:2 }} €
+          </div>
+
+          <form method="post" action="{% url 'cart:add_to_cart' product.id %}">
+            {% csrf_token %}
+            <button class="btn-add">
+              Ajouter au panier
+            </button>
+          </form>
         </div>
-        {% empty %}
-        <p>No products available at the moment.</p>
-        {% endfor %}
-    </div>
-</div>
+
+      </article>
+    {% empty %}
+      <p class="text-muted">Aucun produit disponible pour le moment.</p>
+    {% endfor %}
+  </section>
+
+</main>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(function(){
+  // helper to get CSRF from cookie
+  function getCookie(name) {
+    const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+  }
+
+  // Attach click handlers to Add buttons (progressive enhancement)
+  document.querySelectorAll('.btn-add').forEach(btn => {
+    btn.addEventListener('click', function(e){
+      const url = this.dataset.url;
+      const productId = this.dataset.productId;
+      // fallback to normal navigation if fetch not available
+      if (!window.fetch) {
+        window.location = url;
+        return;
+      }
+
+      // optimistic UI: briefly show "Added"
+      const label = this.querySelector('.btn-label');
+      const old = label.textContent;
+      label.textContent = 'Adding…';
+      this.disabled = true;
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ quantity: 1 })
+      }).then(r => r.json())
+      .then(data => {
+        if (data && data.success) {
+          // update cart badge if present
+          const badge = document.getElementById('cartBadge');
+          if (badge) badge.textContent = data.cart_count ?? badge.textContent;
+          label.textContent = 'Added ✓';
+        } else {
+          label.textContent = 'Error';
+        }
+      }).catch(err => {
+        console.error(err);
+        label.textContent = 'Error';
+      }).finally(() => {
+        setTimeout(()=> {
+          label.textContent = old;
+          btn.disabled = false;
+        }, 900);
+      });
+    });
+  });
+})();
+</script>
 {% endblock %}
