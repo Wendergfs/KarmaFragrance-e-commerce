@@ -1,0 +1,8 @@
+path: D:/projet dj/ecommerce_parfum/ai_engine/detection/dataset
+
+train: images/train
+val: images/val
+
+names:
+  0: bottle
+  
