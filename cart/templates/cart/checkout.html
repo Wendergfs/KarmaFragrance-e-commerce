@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Finaliser votre commande — Karma Fragrance{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===============================
+   GLOBAL
+================================ */
+body {
+  background: radial-gradient(circle at top, #f9fafb, #eef2f7 70%);
+}
+
+.checkout-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 3rem 1.2rem;
+}
+
+.checkout-title {
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  font-size: 2.6rem;
+  color: #0f172a;
+  margin-bottom: .6rem;
+}
+
+.checkout-subtitle {
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 3rem;
+}
+
+/* ===============================
+   GRID
+================================ */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 2.6rem;
+}
+
+@media (max-width: 900px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===============================
+   LEFT – ORDER
+================================ */
+.checkout-card {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(20px);
+  border-radius: 26px;
+  padding: 2.2rem;
+  box-shadow: 0 30px 70px rgba(15,23,42,.14);
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  padding: .9rem 0;
+  border-bottom: 1px solid rgba(15,23,42,.08);
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.order-qty {
+  font-size: .85rem;
+  color: #64748b;
+}
+
+.order-price {
+  font-weight: 700;
+  color: #6b21a8;
+}
+
+/* ===============================
+   RIGHT – SUMMARY
+================================ */
+.summary-card {
+  background: linear-gradient(180deg,#ffffff,#f8fafc);
+  border-radius: 26px;
+  padding: 2.2rem;
+  box-shadow: 0 30px 70px rgba(15,23,42,.16);
+  position: sticky;
+  top: 120px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  font-size: .95rem;
+}
+
+.summary-total {
+  margin-top: 1.2rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* ===============================
+   CTA
+================================ */
+.place-order-btn {
+  width: 100%;
+  margin-top: 1.6rem;
+  padding: .85rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg,#6b21a8,#db2777);
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 14px 36px rgba(107,33,168,.35);
+  cursor: pointer;
+}
+
+.place-order-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* ===============================
+   TRUST
+================================ */
+.trust {
+  margin-top: 1.6rem;
+  font-size: .8rem;
+  color: #64748b;
+  text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+
+  <h1 class="checkout-title">Finaliser votre commande</h1>
+  <p class="checkout-subtitle">
+    Chaque détail compte. Votre fragrance est presque à vous.
+  </p>
+
+  {% if cart_items %}
+  <div class="checkout-grid">
+
+    <!-- ORDER -->
+    <div class="checkout-card">
+      {% for item in cart_items %}
+      <div class="order-item">
+        <div>
+          <div class="order-name">{{ item.product.name }}</div>
+          <div class="order-qty">Quantité × {{ item.quantity }}</div>
+        </div>
+        <div class="order-price">
+          {{ item.total|floatformat:2 }} €
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- SUMMARY -->
+    <aside class="summary-card">
+      <div class="summary-row">
+        <span>Sous-total</span>
+        <span>{{ cart_total|floatformat:2 }} €</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Livraison</span>
+        <span>Offerte</span>
+      </div>
+
+      <div class="summary-total">
+        Total : {{ cart_total|floatformat:2 }} €
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="place-order-btn">
+          Confirmer & payer
+        </button>
+      </form>
+
+      <div class="trust">
+        Paiement sécurisé • Données protégées • Livraison rapide
+      </div>
+    </aside>
+
+  </div>
+  {% else %}
+    <p class="text-center text-muted">Votre panier est vide.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

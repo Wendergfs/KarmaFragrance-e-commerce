@@ -1,36 +1,215 @@
 {% extends "base.html" %}
-{% load cart_extras %}
+{% block title %}Votre Panier — Karma Fragrance{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===============================
+   CART LAYOUT
+================================ */
+.cart-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 1.2rem;
+}
+
+.cart-title {
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  font-size: 2.4rem;
+  color: #0f172a;
+  margin-bottom: 2.5rem;
+}
+
+/* ===============================
+   CART GRID
+================================ */
+.cart-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 2.4rem;
+}
+
+@media (max-width: 900px) {
+  .cart-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===============================
+   CART ITEMS
+================================ */
+.cart-card {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(18px);
+  border-radius: 22px;
+  padding: 1.8rem;
+  box-shadow: 0 30px 70px rgba(15,23,42,.12);
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 1fr 100px 120px 120px 40px;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid rgba(15,23,42,.08);
+}
+
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.cart-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.cart-qty {
+  text-align: center;
+  font-weight: 600;
+}
+
+.cart-price,
+.cart-total {
+  text-align: right;
+  font-weight: 700;
+  color: #6b21a8;
+}
+
+.cart-remove {
+  text-align: center;
+}
+
+.cart-remove a {
+  color: #dc2626;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+/* ===============================
+   SUMMARY
+================================ */
+.cart-summary {
+  background: linear-gradient(180deg,#ffffff,#f8fafc);
+  border-radius: 22px;
+  padding: 2rem;
+  box-shadow: 0 30px 60px rgba(15,23,42,.15);
+  position: sticky;
+  top: 120px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  font-size: .95rem;
+}
+
+.summary-total {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 1.2rem;
+}
+
+/* ===============================
+   BUTTONS
+================================ */
+.btn-checkout {
+  width: 100%;
+  margin-top: 1.4rem;
+  padding: .8rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg,#6b21a8,#db2777);
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 12px 34px rgba(107,33,168,.35);
+  cursor: pointer;
+}
+
+.btn-clear {
+  display: block;
+  margin-top: .8rem;
+  text-align: center;
+  font-size: .85rem;
+  color: #dc2626;
+  text-decoration: none;
+}
+</style>
+{% endblock %}
 
 {% block content %}
-<h1>Your Cart</h1>
-{% if cart_items %}
-<table class="table table-bordered">
-  <thead>
-    <tr>
-      <th>Product</th>
-      <th>Quantity</th>
-      <th>Price</th>
-      <th>Total</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for item in cart_items %}
-    <tr>
-      <td>{{ item.product.name }}</td>
-      <td>{{ item.quantity }}</td>
-      <td>${{ item.product.price }}</td>
-      <td>${{ item.product.price|multiply:item.quantity }}</td>
-      <td>
-        <a href="{% url 'remove_from_cart' item.product.id %}" class="btn btn-danger btn-sm">Remove</a>
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-<h4>Total: ${{ total_price }}</h4>
-<a href="#" class="btn btn-primary">Checkout</a>
-{% else %}
-<p>Your cart is empty.</p>
-{% endif %}
+<div class="cart-container">
+
+  <h1 class="cart-title">Votre Panier</h1>
+
+  {% if cart_items %}
+  <div class="cart-grid">
+
+    <!-- ITEMS -->
+    <div class="cart-card">
+      {% for item in cart_items %}
+      <div class="cart-item">
+        <div class="cart-name">
+          {{ item.product.name }}
+        </div>
+
+        <div class="cart-qty">
+          × {{ item.quantity }}
+        </div>
+
+        <div class="cart-price">
+          {{ item.unit_price|floatformat:2 }} €
+        </div>
+
+        <div class="cart-total">
+          {{ item.total_price|floatformat:2 }} €
+        </div>
+
+        <div class="cart-remove">
+          <a href="{% url 'cart:remove_from_cart' item.product.id %}" title="Remove">
+            ✕
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- SUMMARY -->
+    <aside class="cart-summary">
+      <div class="summary-row">
+        <span>Sous-total</span>
+        <span>{{ cart_total|floatformat:2 }} €</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Livraison</span>
+        <span>Offerte</span>
+      </div>
+
+      <div class="summary-total">
+        Total : {{ cart_total|floatformat:2 }} €
+      </div>
+
+      <a href="{% url 'cart:checkout' %}">
+        <button class="btn-checkout">
+          Finaliser la commande
+        </button>
+      </a>
+
+      <a href="{% url 'cart:clear_cart' %}" class="btn-clear">
+        Vider le panier
+      </a>
+    </aside>
+
+  </div>
+  {% else %}
+    <p class="text-center text-muted">
+      Votre panier est vide pour le moment.
+    </p>
+  {% endif %}
+
+</div>
 {% endblock %}
