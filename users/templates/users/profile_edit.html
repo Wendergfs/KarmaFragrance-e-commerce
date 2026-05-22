@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil — Karma Fragrance{% endblock %}
+
+{% block content %}
+<main class="profile-page" aria-labelledby="profileTitle">
+
+  <section class="profile-card">
+
+    <!-- HEADER -->
+    <header class="profile-header">
+      <div class="avatar-circle">
+        <i class="fas fa-user"></i>
+      </div>
+      <h1 id="profileTitle">Mon Profil</h1>
+      <p class="profile-sub">
+        Personnalisez vos informations et sublimez votre expérience.
+      </p>
+    </header>
+
+    <!-- FORM -->
+    <form method="POST" class="profile-form" novalidate>
+      {% csrf_token %}
+
+      {% for message in messages %}
+        <div class="alert {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+
+      <div class="profile-grid">
+
+        <!-- LEFT -->
+        <div class="profile-col">
+          <label class="label">Prénom</label>
+          {{ form.first_name }}
+          {% for err in form.first_name.errors %}<span class="error">{{ err }}</span>{% endfor %}
+
+          <label class="label">Nom</label>
+          {{ form.last_name }}
+          {% for err in form.last_name.errors %}<span class="error">{{ err }}</span>{% endfor %}
+
+          <label class="label">Nom d’utilisateur</label>
+          {{ form.username }}
+          {% for err in form.username.errors %}<span class="error">{{ err }}</span>{% endfor %}
+
+          <label class="label">Email</label>
+          {{ form.email }}
+          {% for err in form.email.errors %}<span class="error">{{ err }}</span>{% endfor %}
+        </div>
+
+        <!-- RIGHT -->
+        <div class="profile-col">
+          <label class="label">Téléphone</label>
+          {{ form.phone_number }}
+          {% for err in form.phone_number.errors %}<span class="error">{{ err }}</span>{% endfor %}
+
+          <label class="label">Adresse</label>
+          {{ form.address }}
+          {% for err in form.address.errors %}<span class="error">{{ err }}</span>{% endfor %}
+
+          <label class="label">Ville</label>
+          {{ form.city }}
+          {% for err in form.city.errors %}<span class="error">{{ err }}</span>{% endfor %}
+
+          <label class="label">Pays</label>
+          {{ form.country }}
+          {% for err in form.country.errors %}<span class="error">{{ err }}</span>{% endfor %}
+        </div>
+
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="profile-actions">
+        <button type="submit" class="btn-save">
+          Enregistrer les modifications
+        </button>
+        <a href="{% url 'profile' %}" class="btn-cancel">
+          Annuler
+        </a>
+      </div>
+
+    </form>
+
+    <!-- SIGNATURE -->
+    <p class="profile-signature">
+      Your essence. Your identity.
+    </p>
+
+  </section>
+</main>
+
+<style>
+/* ===============================
+   VARIABLES
+================================ */
+:root {
+  --bg: radial-gradient(circle at top, #f8fafc, #e9edf4 70%);
+  --card-bg: rgba(255,255,255,.9);
+  --accent: #c99a24;
+  --accent-soft: #f6e9b1;
+  --text-dark: #071833;
+  --muted: #6b7280;
+}
+
+/* ===============================
+   PAGE
+================================ */
+.profile-page {
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 1.2rem;
+  font-family: Inter, system-ui, Arial;
+}
+
+/* ===============================
+   CARD
+================================ */
+.profile-card {
+  width: 100%;
+  max-width: 900px;
+  background: var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius: 28px;
+  padding: 2.6rem;
+  box-shadow:
+    0 40px 90px rgba(7,24,51,.25),
+    inset 0 0 0 1px rgba(255,255,255,.6);
+  animation: fadeLift .8s cubic-bezier(.22,.61,.36,1);
+}
+
+@keyframes fadeLift {
+  from { opacity:0; transform: translateY(24px) scale(.97); }
+  to { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* ===============================
+   HEADER
+================================ */
+.profile-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.avatar-circle {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto .8rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg,var(--accent),var(--accent-soft));
+  color: #082033;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  box-shadow: 0 14px 36px rgba(201,154,36,.35);
+}
+
+.profile-header h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 2rem;
+  color: var(--text-dark);
+}
+
+.profile-sub {
+  font-size: .95rem;
+  color: var(--muted);
+}
+
+/* ===============================
+   FORM
+================================ */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+@media (max-width: 900px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-col label {
+  display: block;
+  margin-top: .9rem;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #153b6a;
+}
+
+.profile-col input,
+.profile-col textarea,
+.profile-col select {
+  width: 100%;
+  padding: .85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(15,23,42,.12);
+  font-size: .95rem;
+  margin-top: .35rem;
+}
+
+.profile-col input:focus,
+.profile-col textarea:focus,
+.profile-col select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(201,154,36,.35),
+    0 10px 30px rgba(201,154,36,.18);
+}
+
+.error {
+  display: block;
+  font-size: .85rem;
+  color: #b91c1c;
+  margin-top: .3rem;
+}
+
+/* ===============================
+   ACTIONS
+================================ */
+.profile-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2.2rem;
+}
+
+.btn-save {
+  padding: .85rem 1.6rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg,var(--accent),#e2c16b);
+  color: var(--text-dark);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 14px 36px rgba(201,154,36,.35);
+}
+
+.btn-cancel {
+  padding: .85rem 1.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(15,23,42,.15);
+  color: var(--text-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* ===============================
+   SIGNATURE
+================================ */
+.profile-signature {
+  margin-top: 1.8rem;
+  text-align: center;
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+</style>
+{% endblock %}

@@ -1,14 +1,245 @@
-{% extends 'base.html' %}
-
-{% block title %}Profile - Luxe Parfum{% endblock %}
+{% extends "base.html" %}
+{% block title %}Mon Profil — Karma Fragrance{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <h2 class="mb-4 text-white">Mon Profil</h2>
-    <div class="card p-4" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 15px;">
-        <p><strong>Nom :</strong> {{ user.first_name }} {{ user.last_name }}</p>
-        <p><strong>Nom d'utilisateur :</strong> {{ user.username }}</p>
-        <p><strong>Email :</strong> {{ user.email }}</p>
+<main class="profile-view-page" aria-labelledby="profileViewTitle">
+
+  <section class="profile-view-card">
+
+    <!-- HEADER -->
+    <header class="profile-view-header">
+      <div class="avatar">
+        {{ user.first_name|default:user.username|slice:":1"|upper }}
+      </div>
+
+      <div class="profile-head-text">
+        <h1 id="profileViewTitle">
+          {{ user.first_name|default:user.username }}
+        </h1>
+        <p class="profile-tagline">
+          Membre Karma Fragrance
+        </p>
+      </div>
+    </header>
+
+    <!-- INFO GRID -->
+    <div class="profile-info-grid">
+
+      <div class="info-item">
+        <span class="info-label">Nom complet</span>
+        <span class="info-value">
+          {{ user.first_name }} {{ user.last_name|default:"—" }}
+        </span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label">Nom d’utilisateur</span>
+        <span class="info-value">{{ user.username }}</span>
+      </div>
+
+      <div class="info-item">
+        <span class="info-label">Email</span>
+        <span class="info-value">{{ user.email }}</span>
+      </div>
+
+      {% if user.phone_number %}
+      <div class="info-item">
+        <span class="info-label">Téléphone</span>
+        <span class="info-value">{{ user.phone_number }}</span>
+      </div>
+      {% endif %}
+
+      {% if user.address %}
+      <div class="info-item">
+        <span class="info-label">Adresse</span>
+        <span class="info-value">{{ user.address }}</span>
+      </div>
+      {% endif %}
+
+      {% if user.city %}
+      <div class="info-item">
+        <span class="info-label">Ville</span>
+        <span class="info-value">{{ user.city }}</span>
+      </div>
+      {% endif %}
+
+      {% if user.country %}
+      <div class="info-item">
+        <span class="info-label">Pays</span>
+        <span class="info-value">{{ user.country }}</span>
+      </div>
+      {% endif %}
     </div>
-</div>
+
+    <!-- ACTION -->
+    <div class="profile-view-actions">
+      <a href="{% url 'profile_edit' %}" class="btn-edit">
+        Modifier mon profil
+      </a>
+    </div>
+
+    <!-- SIGNATURE -->
+    <p class="profile-signature">
+      Your essence. Your identity.
+    </p>
+
+  </section>
+</main>
+
+<style>
+/* ===============================
+   VARIABLES
+================================ */
+:root {
+  --bg: radial-gradient(circle at top, #f8fafc, #e9edf4 70%);
+  --card-bg: rgba(255,255,255,.92);
+  --accent: #c99a24;
+  --accent-soft: #f6e9b1;
+  --text-dark: #071833;
+  --muted: #6b7280;
+}
+
+/* ===============================
+   PAGE
+================================ */
+.profile-view-page {
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.2rem;
+  font-family: Inter, system-ui, Arial;
+}
+
+/* ===============================
+   CARD
+================================ */
+.profile-view-card {
+  width: 100%;
+  max-width: 820px;
+  background: var(--card-bg);
+  backdrop-filter: blur(18px);
+  border-radius: 28px;
+  padding: 2.6rem;
+  box-shadow:
+    0 40px 90px rgba(7,24,51,.22),
+    inset 0 0 0 1px rgba(255,255,255,.6);
+  animation: fadeLift .8s cubic-bezier(.22,.61,.36,1);
+}
+
+@keyframes fadeLift {
+  from { opacity:0; transform: translateY(22px) scale(.97); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* ===============================
+   HEADER
+================================ */
+.profile-view-header {
+  display: flex;
+  gap: 1.4rem;
+  align-items: center;
+  margin-bottom: 2.2rem;
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  background: linear-gradient(135deg,var(--accent),var(--accent-soft));
+  color: #082033;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  box-shadow: 0 16px 36px rgba(201,154,36,.35);
+}
+
+.profile-head-text h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 2rem;
+  color: var(--text-dark);
+}
+
+.profile-tagline {
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+/* ===============================
+   INFO GRID
+================================ */
+.profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.4rem 2rem;
+}
+
+@media (max-width: 820px) {
+  .profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-item {
+  background: rgba(255,255,255,.7);
+  border-radius: 16px;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 10px 24px rgba(15,23,42,.08);
+}
+
+.info-label {
+  display: block;
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: .35rem;
+}
+
+.info-value {
+  font-size: .95rem;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+/* ===============================
+   ACTIONS
+================================ */
+.profile-view-actions {
+  margin-top: 2.2rem;
+}
+
+.btn-edit {
+  display: inline-block;
+  padding: .85rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg,var(--accent),#e2c16b);
+  color: var(--text-dark);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 14px 36px rgba(201,154,36,.35);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.btn-edit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 48px rgba(201,154,36,.55);
+}
+
+/* ===============================
+   SIGNATURE
+================================ */
+.profile-signature {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+</style>
+
 {% endblock %}

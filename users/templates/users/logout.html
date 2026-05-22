@@ -1,196 +1,225 @@
 {% extends "base.html" %}
 
-{% block title %}Logged Out - Luxe Parfum{% endblock %}
+{% block title %}À bientôt — Karma Fragrance{% endblock %}
 
 {% block content %}
-<div class="logout-container">
-    <!-- Background Elements -->
-    <div class="logout-background">
-        <div class="floating-element floating-element-1">
-            <i class="fas fa-spray-can"></i>
-        </div>
-        <div class="floating-element floating-element-2">
-            <i class="fas fa-star"></i>
-        </div>
-        <div class="floating-element floating-element-3">
-            <i class="fas fa-heart"></i>
-        </div>
-        <div class="floating-element floating-element-4">
-            <i class="fas fa-gem"></i>
-        </div>
+<main class="logout-page" aria-labelledby="logoutTitle">
+
+  <section class="logout-card" role="region" aria-label="Logged out confirmation">
+
+    <!-- ICON -->
+    <div class="logout-icon" aria-hidden="true">
+      <i class="fas fa-door-open"></i>
     </div>
 
-    <div class="logout-wrapper fade-in">
-        <div class="logout-card">
-            <!-- Success Icon Animation -->
-            <div class="logout-icon-container">
-                <div class="logout-icon">
-                    <div class="icon-circle">
-                        <i class="fas fa-check"></i>
-                    </div>
-                    <div class="success-ripple"></div>
-                    <div class="success-ripple delay-1"></div>
-                    <div class="success-ripple delay-2"></div>
-                </div>
-            </div>
+    <!-- TEXT -->
+    <h1 id="logoutTitle" class="logout-title">À très bientôt</h1>
+    <p class="logout-subtitle">
+      Merci d’avoir partagé un instant avec <strong>Karma Fragrance</strong>.
+    </p>
 
-            <!-- Main Content -->
-            <div class="logout-content">
-                <h1 class="logout-title">You've Been Logged Out</h1>
-                <p class="logout-message">
-                    Thank you for visiting Luxe Parfum. Your session has been securely ended.
-                </p>
-                <p class="logout-submessage">
-                    We hope you found the perfect fragrance to express your unique essence.
-                </p>
-            </div>
+    <p class="logout-message">
+      Votre univers olfactif vous attend.<br>
+      Redirection automatique dans <span id="countdown">5</span> secondes…
+    </p>
 
-            <!-- Action Buttons -->
-            <div class="logout-actions">
-                <a href="{% url 'login' %}" class="btn-primary">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span>Sign In Again</span>
-                    <div class="btn-shine"></div>
-                </a>
-                
-                <a href="{% url 'product_list' %}" class="btn-secondary">
-                    <i class="fas fa-shopping-bag"></i>
-                    <span>Continue Shopping</span>
-                </a>
-            </div>
+    <!-- CTA -->
+    <a href="{% url 'product_list' %}" class="btn-logout">
+      Retour à la boutique
+      <i class="fas fa-arrow-right ms-1"></i>
+    </a>
 
-            <!-- Additional Options -->
-            <div class="logout-options">
-                <div class="option-item">
-                    <a href="{% url 'register' %}" class="option-link">
-                        <i class="fas fa-user-plus"></i>
-                        <span>Create Account</span>
-                    </a>
-                </div>
-                <div class="option-divider"></div>
-                <div class="option-item">
-                    <a href="#" class="option-link" onclick="showNewsletterSignup()">
-                        <i class="fas fa-envelope"></i>
-                        <span>Join Newsletter</span>
-                    </a>
-                </div>
-                <div class="option-divider"></div>
-                <div class="option-item">
-                    <a href="#" class="option-link" onclick="showContactInfo()">
-                        <i class="fas fa-headset"></i>
-                        <span>Need Help?</span>
-                    </a>
-                </div>
-            </div>
-        </div>
+    <!-- SIGNATURE -->
+    <p class="logout-signature">
+      Elegance in every drop
+    </p>
 
-        <!-- Features Section -->
-        <div class="logout-features">
-            <h3 class="features-title">Why Choose Luxe Parfum?</h3>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-certificate"></i>
-                    </div>
-                    <h4>Premium Quality</h4>
-                    <p>Authentic fragrances from world-renowned perfumers</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-shipping-fast"></i>
-                    </div>
-                    <h4>Fast Delivery</h4>
-                    <p>Express shipping worldwide with secure packaging</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-undo-alt"></i>
-                    </div>
-                    <h4>Easy Returns</h4>
-                    <p>30-day return policy for complete satisfaction</p>
-                </div>
-            </div>
-        </div>
+  </section>
+</main>
 
-        <!-- Social Proof -->
-        <div class="social-proof">
-            <p class="social-proof-title">Join thousands of satisfied customers</p>
-            <div class="testimonial-preview">
-                <div class="stars">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                </div>
-                <p class="testimonial-text">
-                    "Luxe Parfum has the most exquisite collection. Every fragrance tells a story!"
-                </p>
-                <span class="testimonial-author">- Sarah M., Verified Customer</span>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Newsletter Signup Modal -->
-<div id="newsletterModal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>Stay Connected</h3>
-            <button class="modal-close" onclick="hideNewsletterSignup()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div class="modal-body">
-            <p>Get exclusive offers and be the first to know about new fragrances.</p>
-            <form class="newsletter-form">
-                <input type="email" placeholder="Enter your email address" required>
-                <button type="submit" class="btn-newsletter">
-                    <i class="fas fa-paper-plane"></i>
-                    Subscribe
-                </button>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Contact Info Modal -->
-<div id="contactModal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>We're Here to Help</h3>
-            <button class="modal-close" onclick="hideContactInfo()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div class="modal-body">
-            <div class="contact-options">
-                <a href="mailto:support@luxeparfum.com" class="contact-option">
-                    <i class="fas fa-envelope"></i>
-                    <span>support@luxeparfum.com</span>
-                </a>
-                <a href="tel:+1234567890" class="contact-option">
-                    <i class="fas fa-phone"></i>
-                    <span>+1 (234) 567-8900</span>
-                </a>
-                <div class="contact-option">
-                    <i class="fas fa-clock"></i>
-                    <span>Mon-Fri: 9AM-6PM EST</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Include your CSS and JS here -->
 <style>
-/* ton CSS complet ici (inchangé) */
+/* ===============================
+   VARIABLES
+================================ */
+:root {
+  --gold: #d4af37;
+  --gold-soft: #f6e9b1;
+  --blue-dark: #0f2b4a;
+  --blue-deep: #152b54;
+  --white: #ffffff;
+  --text-dark: #071833;
+  --muted: #6b7280;
+}
+
+/* ===============================
+   PAGE
+================================ */
+.logout-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 40%),
+    linear-gradient(135deg, var(--blue-dark), var(--blue-deep));
+  padding: 2rem;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+/* ===============================
+   CARD
+================================ */
+.logout-card {
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(18px);
+  border-radius: 30px;
+  padding: 3rem 2.6rem;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  box-shadow:
+    0 40px 90px rgba(7,24,51,.35),
+    inset 0 0 0 1px rgba(255,255,255,.6);
+  animation: liftFade .8s cubic-bezier(.22,.61,.36,1);
+}
+
+@keyframes liftFade {
+  from { opacity:0; transform: translateY(28px) scale(.96); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* ===============================
+   ICON
+================================ */
+.logout-icon {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 1.6rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg,var(--gold),var(--gold-soft));
+  color: var(--blue-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  box-shadow: 0 14px 36px rgba(212,175,55,.35);
+  animation: softPulse 2.6s infinite;
+}
+
+@keyframes softPulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* ===============================
+   TEXT
+================================ */
+.logout-title {
+  font-family: "Playfair Display", serif;
+  font-size: 2.2rem;
+  color: var(--text-dark);
+  margin-bottom: .4rem;
+}
+
+.logout-subtitle {
+  font-size: .95rem;
+  color: #334155;
+}
+
+.logout-message {
+  margin: 1.2rem 0 2.2rem;
+  font-size: .92rem;
+  color: #334155;
+}
+
+/* ===============================
+   BUTTON
+================================ */
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .95rem 1.8rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg,var(--gold),var(--gold-soft));
+  color: var(--blue-deep);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 16px 36px rgba(212,175,55,.35);
+  transition: transform .25s ease, box-shadow .25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-logout::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255,255,255,.5) 40%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+}
+
+.btn-logout:hover::after {
+  transform: translateX(100%);
+  transition: transform 700ms ease;
+}
+
+.btn-logout:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 48px rgba(212,175,55,.55);
+}
+
+/* ===============================
+   SIGNATURE
+================================ */
+.logout-signature {
+  margin-top: 1.6rem;
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+@media (max-width: 520px) {
+  .logout-card {
+    padding: 2.2rem 1.6rem;
+    border-radius: 22px;
+  }
+
+  .logout-title {
+    font-size: 1.9rem;
+  }
+
+  .logout-icon {
+    width: 82px;
+    height: 82px;
+  }
+}
 </style>
+{% block extra_css %}{% endblock %}
 
 <script>
-// ton JS complet ici (inchangé)
+(function(){
+  const targetUrl = "{% url 'product_list' %}";
+  let counter = 5;
+  const el = document.getElementById("countdown");
+
+  const tick = () => {
+    counter--;
+    if (el) el.textContent = counter;
+    if (counter <= 0) window.location.href = targetUrl;
+  };
+
+  setInterval(tick, 1000);
+})();
 </script>
 
 {% endblock %}
