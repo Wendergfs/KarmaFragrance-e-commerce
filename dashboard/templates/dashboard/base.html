@@ -1,80 +1,162 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Dashboard{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
-        }
-        .sidebar {
-            height: 100vh;
-            background-color: #212529;
-            color: white;
-            padding-top: 20px;
-            position: fixed;
-            width: 220px;
-        }
-        .sidebar h4 {
-            color: #0d6efd;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .sidebar a {
-            color: #adb5bd;
-            display: block;
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 6px;
-            margin: 4px 10px;
-        }
-        .sidebar a:hover, .sidebar a.active {
-            background-color: #0d6efd;
-            color: white;
-        }
-        .content {
-            margin-left: 240px;
-            padding: 20px;
-        }
-        .navbar {
-            background-color: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard — Karma Fragrance{% endblock %}</title>
+
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  {% block extra_css %}{% endblock %}
+
+  <style>
+    :root{
+      --bg-main:#f4f6fb;
+      --sidebar-bg: linear-gradient(180deg,#0f2b4a,#153b6a);
+      --accent:#c99a24;
+      --text-dark:#0b1220;
+      --glass: rgba(255,255,255,.75);
+    }
+
+    body{
+      background:var(--bg-main);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text-dark);
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar{
+      position:fixed;
+      inset:0 auto 0 0;
+      width:240px;
+      background:var(--sidebar-bg);
+      color:#fff;
+      padding:1.6rem 1rem;
+      box-shadow: 12px 0 40px rgba(7,24,51,.25);
+      z-index:1000;
+    }
+
+    .sidebar-brand{
+      text-align:center;
+      font-family:"Playfair Display",serif;
+      font-size:1.4rem;
+      color:#fff;
+      margin-bottom:2rem;
+    }
+
+    .sidebar a{
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+      padding:.7rem .9rem;
+      margin-bottom:.4rem;
+      border-radius:12px;
+      color:rgba(255,255,255,.75);
+      text-decoration:none;
+      font-weight:500;
+      transition:.25s ease;
+    }
+
+    .sidebar a i{ width:18px; text-align:center; }
+
+    .sidebar a:hover,
+    .sidebar a.active{
+      background:rgba(255,255,255,.14);
+      color:#fff;
+      transform:translateX(4px);
+    }
+
+    .sidebar hr{
+      border-color:rgba(255,255,255,.25);
+      margin:1rem 0;
+    }
+
+    /* ================= CONTENT ================= */
+    .content{
+      margin-left:240px;
+      padding:2rem 2.2rem;
+    }
+
+    /* ================= TOPBAR ================= */
+    .topbar{
+      background:var(--glass);
+      backdrop-filter: blur(14px);
+      border-radius:16px;
+      padding:.8rem 1.2rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      box-shadow:0 10px 30px rgba(15,23,42,.08);
+      margin-bottom:1.6rem;
+    }
+
+    .topbar .hello{
+      font-size:.9rem;
+      color:#475569;
+    }
+
+    .topbar .hello strong{
+      color:#0f172a;
+    }
+
+    @media(max-width:992px){
+      .sidebar{ width:200px; }
+      .content{ margin-left:200px; padding:1.5rem; }
+    }
+
+    @media(max-width:768px){
+      .sidebar{ display:none; }
+      .content{ margin-left:0; }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <h4>🛍️ Dashboard</h4>
-        <a href="{% url 'dashboard:home' %}" class="{% if request.path == '/dashboard/' %}active{% endif %}">🏠 Home</a>
-        <a href="{% url 'dashboard:product_list' %}" class="{% if '/dashboard/products' in request.path %}active{% endif %}">🧴 Products</a>
-        <a href="{% url 'dashboard:order_list' %}" class="{% if '/dashboard/orders' in request.path %}active{% endif %}">📦 Orders</a>
-        <a href="{% url 'dashboard:user_list' %}" class="{% if '/dashboard/users' in request.path %}active{% endif %}">👤 Users</a>
-        <hr style="color: #6c757d;">
-        <a href="{% url 'logout' %}">🚪 Logout</a>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">Karma Admin</div>
+
+    <a href="{% url 'dashboard:home' %}" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+      <i class="fas fa-chart-pie"></i> Overview
+    </a>
+
+    <a href="{% url 'dashboard:product_list' %}" class="{% if '/dashboard/products' in request.path %}active{% endif %}">
+      <i class="fas fa-spray-can"></i> Produits
+    </a>
+
+    <a href="{% url 'dashboard:order_list' %}" class="{% if '/dashboard/orders' in request.path %}active{% endif %}">
+      <i class="fas fa-box"></i> Commandes
+    </a>
+
+    <a href="{% url 'dashboard:user_list' %}" class="{% if '/dashboard/users' in request.path %}active{% endif %}">
+      <i class="fas fa-users"></i> Utilisateurs
+    </a>
+
+    <hr>
+
+    <a href="{% url 'logout' %}">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <div class="topbar">
+      <div class="hello">
+        Bonjour, <strong>{{ request.user.username }}</strong>
+      </div>
+      <span class="badge bg-light text-dark">
+        Admin Panel
+      </span>
     </div>
 
-    <!-- Content -->
-    <div class="content">
-        <nav class="navbar navbar-expand-lg navbar-light mb-4">
-            <div class="container-fluid">
-                <span class="navbar-brand">Admin Panel</span>
-                <div class="d-flex">
-                    <span class="me-3 text-muted">Hello, {{ request.user.username }}</span>
-                </div>
-            </div>
-        </nav>
+    {% block content %}{% endblock %}
+  </main>
 
-        {% block content %}
-        <!-- Page content will go here -->
-        {% endblock %}
-    </div>
-
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

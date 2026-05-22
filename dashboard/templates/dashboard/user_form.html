@@ -1,33 +1,208 @@
-{% extends 'base.html' %}
-{% block title %}{{ title }}{% endblock %}
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }} — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="card shadow-sm rounded-4 border-0">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">
-                <i class="bi bi-pencil-square"></i> {{ title }}
-            </h4>
-            <a href="{% url 'dashboard:user_list' %}" class="btn btn-light btn-sm">
-                <i class="bi bi-arrow-left"></i> Back to Users
-            </a>
-        </div>
+<section class="container-fluid py-5 d-flex justify-content-center">
 
-        <div class="card-body p-4">
-            <form method="POST" class="needs-validation" novalidate>
-                {% csrf_token %}
-                {{ form.as_p }}
+  <div class="user-form-card">
 
-                <div class="text-end mt-3">
-                    <button type="submit" class="btn btn-success px-4">
-                        <i class="bi bi-check-circle"></i> Save
-                    </button>
-                    <a href="{% url 'dashboard:user_list' %}" class="btn btn-secondary px-4">
-                        <i class="bi bi-x-circle"></i> Cancel
-                    </a>
-                </div>
-            </form>
+    <!-- HEADER -->
+    <div class="form-header">
+      <div class="icon-circle">
+        👤
+      </div>
+      <div>
+        <h3 class="mb-0">{{ title }}</h3>
+        <div class="text-muted small">
+          Manage user account details and permissions
         </div>
+      </div>
+      <a href="{% url 'dashboard:user_list' %}"
+         class="btn btn-outline-secondary btn-sm ms-auto">
+        <i class="bi bi-arrow-left"></i>
+      </a>
     </div>
-</div>
+
+    <!-- FORM -->
+    <form method="POST" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+
+        {% for field in form %}
+        <div class="form-field {% if field.name in 'is_staff,is_active,is_superuser' %}full{% endif %}">
+          <label for="{{ field.id_for_label }}">
+            {{ field.label }}
+          </label>
+
+          <div class="control">
+            {{ field }}
+          </div>
+
+          {% if field.help_text %}
+            <div class="help">
+              {{ field.help_text }}
+            </div>
+          {% endif %}
+
+          {% for error in field.errors %}
+            <div class="error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="form-actions">
+        <a href="{% url 'dashboard:user_list' %}"
+           class="btn btn-outline-secondary px-4">
+          Cancel
+        </a>
+        <button type="submit"
+                class="btn btn-primary px-4">
+          Save user
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   USER FORM — PREMIUM DASHBOARD
+================================ */
+
+.user-form-card{
+  width:100%;
+  max-width:900px;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.97),
+    rgba(248,250,252,.97)
+  );
+  border-radius:22px;
+  padding:2.5rem;
+  box-shadow:0 40px 90px rgba(15,23,42,.18);
+  animation: fadeUp .5s ease forwards;
+}
+
+/* header */
+.form-header{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  margin-bottom:2rem;
+}
+
+.icon-circle{
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#3b82f6,#60a5fa);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.4rem;
+  color:white;
+  box-shadow:0 10px 25px rgba(59,130,246,.4);
+}
+
+/* grid */
+.form-grid{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap:1.25rem 1.5rem;
+}
+
+.form-field.full{
+  grid-column: 1 / -1;
+}
+
+/* labels */
+.form-field label{
+  font-size:.78rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#334155;
+  margin-bottom:.35rem;
+  display:block;
+}
+
+/* inputs */
+.form-field input,
+.form-field select{
+  width:100%;
+  padding:.7rem .9rem;
+  border-radius:12px;
+  border:1px solid rgba(15,23,42,.12);
+  background:#fff;
+  font-size:.95rem;
+  transition:.15s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 0 3px rgba(59,130,246,.15);
+  transform:translateY(-1px);
+}
+
+/* checkboxes */
+.form-field input[type="checkbox"]{
+  width:18px;
+  height:18px;
+  accent-color:#3b82f6;
+}
+
+/* help + error */
+.help{
+  font-size:.8rem;
+  color:#6b7280;
+  margin-top:.25rem;
+}
+
+.error{
+  font-size:.8rem;
+  color:#b91c1c;
+  margin-top:.25rem;
+}
+
+/* actions */
+.form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:1rem;
+  margin-top:2rem;
+  padding-top:1.5rem;
+  border-top:1px solid rgba(15,23,42,.08);
+}
+
+/* animation */
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(20px) scale(.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* responsive */
+@media(max-width:768px){
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+  .user-form-card{
+    padding:2rem 1.5rem;
+  }
+}
+</style>
 {% endblock %}

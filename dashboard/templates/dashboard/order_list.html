@@ -1,72 +1,185 @@
-{% extends 'base.html' %}
-{% block title %}Order Management{% endblock %}
+{% extends 'dashboard/base.html' %}
+{% block title %}Orders — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold text-primary">
-            <i class="bi bi-box-seam"></i> Orders Management
-        </h2>
-        <div>
-            <a href="{% url 'dashboard:order_create' %}" class="btn btn-success me-2">
-                <i class="bi bi-plus-circle"></i> Add Order
-            </a>
-            <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to Dashboard
-            </a>
-        </div>
+<section class="container-fluid py-5">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">
+        📦 Orders Management
+      </h2>
+      <div class="text-muted small">
+        View, manage and track all customer orders.
+      </div>
     </div>
 
-    {% if orders %}
-        <div class="table-responsive shadow-sm rounded-4">
-            <table class="table table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>#</th>
-                        <th>Customer</th>
-                        <th>Date</th>
-                        <th>Status</th>
-                        <th>Total</th>
-                        <th class="text-center">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for order in orders %}
-                        <tr>
-                            <td>{{ order.id }}</td>
-                            <td>{{ order.user.username }}</td>
-                            <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
-                            <td>
-                                {% if order.status == "completed" %}
-                                    <span class="badge bg-success">Completed</span>
-                                {% elif order.status == "pending" %}
-                                    <span class="badge bg-warning text-dark">Pending</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">{{ order.status }}</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ order.total_price }} TND</td>
-                            <td class="text-center">
-                                <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm btn-info me-1">
-                                    <i class="bi bi-eye"></i> View
-                                </a>
-                                <a href="{% url 'dashboard:order_edit' order.pk %}" class="btn btn-sm btn-warning me-1">
-                                    <i class="bi bi-pencil-square"></i> Edit
-                                </a>
-                                <a href="{% url 'dashboard:order_delete' order.pk %}" class="btn btn-sm btn-danger">
-                                    <i class="bi bi-trash"></i> Delete
-                                </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <div class="alert alert-info text-center p-4 rounded-3">
-            <i class="bi bi-info-circle"></i> No orders found.
-            <a href="{% url 'dashboard:order_create' %}" class="alert-link">Add your first order</a>.
-        </div>
-    {% endif %}
-</div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:order_create' %}" class="btn btn-success">
+        ➕ New order
+      </a>
+      <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+        ← Dashboard
+      </a>
+    </div>
+  </div>
+
+  {% if orders %}
+
+  <!-- TABLE CARD -->
+  <div class="card glass-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle order-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td class="fw-semibold">#{{ order.id }}</td>
+
+            <td>
+              <div class="fw-semibold">{{ order.user.username }}</div>
+              <div class="small text-muted">User ID {{ order.user.id }}</div>
+            </td>
+
+            <td>
+              <div>{{ order.created_at|date:"Y-m-d" }}</div>
+              <div class="small text-muted">{{ order.created_at|date:"H:i" }}</div>
+            </td>
+
+            <td>
+              {% if order.status == "completed" %}
+                <span class="badge bg-success badge-pill">Completed</span>
+              {% elif order.status == "pending" %}
+                <span class="badge bg-warning text-dark badge-pill">Pending</span>
+              {% elif order.status == "canceled" %}
+                <span class="badge bg-danger badge-pill">Canceled</span>
+              {% else %}
+                <span class="badge bg-secondary badge-pill">{{ order.status }}</span>
+              {% endif %}
+
+              {% if order.is_paid %}
+                <span class="badge bg-primary badge-pill ms-1">Paid</span>
+              {% endif %}
+            </td>
+
+            <td class="fw-bold">
+              {{ order.total_price }} TND
+            </td>
+
+            <td class="text-end">
+              <div class="btn-group">
+                <a href="{% url 'dashboard:order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">
+                  👁
+                </a>
+                <a href="{% url 'dashboard:order_edit' order.pk %}" class="btn btn-sm btn-outline-warning">
+                  ✏️
+                </a>
+                <a href="{% url 'dashboard:order_delete' order.pk %}" class="btn btn-sm btn-outline-danger">
+                  🗑
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h4>No orders yet</h4>
+    <p class="text-muted">
+      Orders will appear here once customers place them.
+    </p>
+    <a href="{% url 'dashboard:order_create' %}" class="btn btn-primary mt-2">
+      Create first order
+    </a>
+  </div>
+
+  {% endif %}
+</section>
+
+<style>
+/* ===============================
+   ORDER LIST — BEAUTY
+================================ */
+
+.glass-card{
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.88),
+    rgba(248,250,252,.88)
+  );
+  backdrop-filter: blur(8px);
+  border-radius:20px;
+  padding:0;
+  box-shadow:0 25px 60px rgba(15,23,42,.15);
+  border:1px solid rgba(255,255,255,.6);
+}
+
+.order-table thead th{
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#64748b;
+  padding:1rem;
+  border-bottom:1px solid rgba(15,23,42,.08);
+}
+
+.order-table tbody td{
+  padding:1rem;
+  vertical-align:middle;
+}
+
+.order-table tbody tr{
+  transition: background .15s ease;
+}
+
+.order-table tbody tr:hover{
+  background:rgba(37,99,235,.04);
+}
+
+.badge-pill{
+  border-radius:999px;
+  padding:.35rem .55rem;
+  font-size:.72rem;
+}
+
+.btn-group .btn{
+  border-radius:10px;
+}
+
+.empty-state{
+  background:rgba(255,255,255,.85);
+  border-radius:22px;
+  padding:3rem 2rem;
+  text-align:center;
+  box-shadow:0 25px 60px rgba(15,23,42,.15);
+}
+
+.empty-icon{
+  font-size:3rem;
+  margin-bottom:.5rem;
+}
+
+@media(max-width:768px){
+  .order-table thead{
+    display:none;
+  }
+}
+</style>
 {% endblock %}

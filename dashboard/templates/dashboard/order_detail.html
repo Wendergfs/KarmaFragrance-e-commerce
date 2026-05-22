@@ -1,35 +1,236 @@
-{% extends 'base.html' %}
-{% block title %}Order Details{% endblock %}
+{% extends "dashboard/base.html" %}
+{% block title %}Order #{{ order.id }} — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <h2 class="fw-bold text-primary mb-4">
-        <i class="bi bi-box-seam"></i> Order #{{ order.id }} Details
-    </h2>
+<section class="container-fluid py-5 d-flex justify-content-center">
 
-    <div class="card shadow-sm rounded-4 p-4 mb-4">
-        <p><strong>Customer:</strong> {{ order.user.username }}</p>
-        <p><strong>Date:</strong> {{ order.created_at|date:"Y-m-d H:i" }}</p>
-        <p><strong>Status:</strong> 
-            {% if order.status == "completed" %}
-                <span class="badge bg-success">Completed</span>
-            {% elif order.status == "pending" %}
-                <span class="badge bg-warning text-dark">Pending</span>
-            {% else %}
-                <span class="badge bg-secondary">{{ order.status }}</span>
-            {% endif %}
-        </p>
-        <p><strong>Total:</strong> {{ order.total_price }} TND</p>
+  <div class="order-detail-card">
+
+    <!-- HEADER -->
+    <div class="detail-header">
+      <div class="icon-circle">
+        📦
+      </div>
+
+      <div class="header-meta">
+        <h3 class="mb-0">Order #{{ order.id }}</h3>
+        <div class="text-muted small">
+          Order details and status
+        </div>
+      </div>
+
+      <a href="{% url 'dashboard:order_list' %}"
+         class="btn btn-outline-secondary btn-sm ms-auto">
+        <i class="bi bi-arrow-left"></i>
+      </a>
     </div>
 
-    <a href="{% url 'dashboard:order_edit' order.id %}" class="btn btn-warning me-2">
-        <i class="bi bi-pencil-square"></i> Edit
-    </a>
-    <a href="{% url 'dashboard:order_delete' order.id %}" class="btn btn-danger me-2">
-        <i class="bi bi-trash"></i> Delete
-    </a>
-    <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left"></i> Back to Orders
-    </a>
-</div>
+    <!-- INFO GRID -->
+    <div class="info-grid">
+
+      <div class="info-item">
+        <span class="label">Customer</span>
+        <span class="value">@{{ order.user.username }}</span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Order date</span>
+        <span class="value">
+          {{ order.created_at|date:"Y-m-d H:i" }}
+        </span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Status</span>
+        {% if order.status == "completed" %}
+          <span class="badge badge-success">Completed</span>
+        {% elif order.status == "pending" %}
+          <span class="badge badge-warning">Pending</span>
+        {% elif order.status == "canceled" %}
+          <span class="badge badge-danger">Canceled</span>
+        {% else %}
+          <span class="badge badge-muted">{{ order.status }}</span>
+        {% endif %}
+      </div>
+
+      <div class="info-item">
+        <span class="label">Payment</span>
+        {% if order.is_paid %}
+          <span class="badge badge-paid">Paid</span>
+        {% else %}
+          <span class="badge badge-unpaid">Unpaid</span>
+        {% endif %}
+      </div>
+
+      <div class="info-item">
+        <span class="label">Total amount</span>
+        <span class="value fw-bold">
+          {{ order.total_price }} TND
+        </span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Items count</span>
+        <span class="value">
+          {{ order.items.count }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="detail-actions">
+      <a href="{% url 'dashboard:order_edit' order.id %}"
+         class="btn btn-primary px-4">
+        <i class="bi bi-pencil-square me-1"></i> Edit order
+      </a>
+
+      <a href="{% url 'dashboard:order_delete' order.id %}"
+         class="btn btn-outline-danger px-4">
+        <i class="bi bi-trash me-1"></i> Delete
+      </a>
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   ORDER DETAIL — PREMIUM DASHBOARD
+================================ */
+
+.order-detail-card{
+  width:100%;
+  max-width:900px;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.97),
+    rgba(248,250,252,.97)
+  );
+  border-radius:24px;
+  padding:2.6rem;
+  box-shadow:0 45px 90px rgba(15,23,42,.18);
+  animation: fadeUp .5s ease forwards;
+}
+
+/* header */
+.detail-header{
+  display:flex;
+  align-items:center;
+  gap:1.2rem;
+  margin-bottom:2.4rem;
+}
+
+.icon-circle{
+  width:64px;
+  height:64px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#2563eb,#60a5fa);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.6rem;
+  color:white;
+  box-shadow:0 14px 35px rgba(37,99,235,.35);
+}
+
+.header-meta h3{
+  font-family:"Playfair Display", serif;
+  font-weight:700;
+}
+
+/* grid */
+.info-grid{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap:1.4rem 2rem;
+}
+
+.info-item{
+  background:rgba(248,250,252,.85);
+  border:1px solid rgba(15,23,42,.06);
+  border-radius:14px;
+  padding:1rem 1.2rem;
+}
+
+.label{
+  display:block;
+  font-size:.72rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#6b7280;
+  margin-bottom:.25rem;
+}
+
+.value{
+  font-weight:600;
+  color:#0f172a;
+}
+
+/* badges */
+.badge{
+  padding:.35rem .65rem;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:700;
+}
+
+.badge-success{
+  background:rgba(34,197,94,.18);
+  color:#166534;
+}
+
+.badge-warning{
+  background:rgba(234,179,8,.2);
+  color:#78350f;
+}
+
+.badge-danger{
+  background:rgba(239,68,68,.2);
+  color:#7f1d1d;
+}
+
+.badge-muted{
+  background:rgba(107,114,128,.18);
+  color:#374151;
+}
+
+.badge-paid{
+  background:rgba(59,130,246,.18);
+  color:#1e3a8a;
+}
+
+.badge-unpaid{
+  background:rgba(239,68,68,.15);
+  color:#7f1d1d;
+}
+
+/* actions */
+.detail-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:1rem;
+  margin-top:2.5rem;
+  padding-top:1.5rem;
+  border-top:1px solid rgba(15,23,42,.08);
+}
+
+/* animation */
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(22px) scale(.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* responsive */
+@media(max-width:768px){
+  .info-grid{
+    grid-template-columns:1fr;
+  }
+  .order-detail-card{
+    padding:2rem 1.5rem;
+  }
+}
+</style>
 {% endblock %}

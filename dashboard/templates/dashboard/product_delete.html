@@ -1,27 +1,100 @@
-{% extends 'base.html' %}
-{% block title %}Delete Product{% endblock %}
+{% extends 'dashboard/base.html' %}
+{% block title %}Delete Product — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="card shadow-lg border-danger rounded-4 p-4">
-        <h2 class="text-center text-danger mb-4">
-            <i class="bi bi-exclamation-triangle"></i> Confirm Deletion
-        </h2>
+<section class="container-fluid py-5 d-flex justify-content-center">
 
-        <p class="text-center fs-5">
-            Are you sure you want to delete the product:
-            <strong class="text-dark">"{{ product.name }}"</strong>?
-        </p>
+  <div class="delete-card">
 
-        <form method="POST" class="text-center mt-4">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger">
-                <i class="bi bi-trash"></i> Yes, Delete
-            </button>
-            <a href="{% url 'product_list' %}" class="btn btn-secondary ms-2">
-                <i class="bi bi-x-circle"></i> Cancel
-            </a>
-        </form>
+    <!-- ICON -->
+    <div class="delete-icon">
+      ⚠️
     </div>
-</div>
+
+    <!-- TITLE -->
+    <h2 class="fw-bold text-danger mb-2">
+      Delete product
+    </h2>
+
+    <!-- TEXT -->
+    <p class="text-muted text-center mb-4">
+      You are about to permanently delete the product<br>
+      <strong class="text-dark">“{{ product.name }}”</strong>.
+    </p>
+
+    <div class="alert alert-warning small text-center">
+      This action <strong>cannot be undone</strong>.
+    </div>
+
+    <!-- ACTIONS -->
+    <form method="POST" class="d-flex justify-content-center gap-3 mt-4">
+      {% csrf_token %}
+
+      <a href="{% url 'dashboard:product_list' %}"
+         class="btn btn-outline-secondary px-4">
+        Cancel
+      </a>
+
+      <button type="submit"
+              class="btn btn-danger px-4">
+        🗑 Delete permanently
+      </button>
+    </form>
+
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   DELETE PRODUCT — PREMIUM
+================================ */
+
+.delete-card{
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.96),
+    rgba(248,250,252,.96)
+  );
+  backdrop-filter: blur(10px);
+  border-radius:26px;
+  padding:3rem 2.5rem;
+  max-width:520px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 40px 90px rgba(15,23,42,.25);
+  border:1px solid rgba(255,255,255,.7);
+  animation: fadeUp .6s ease forwards;
+}
+
+/* icon */
+.delete-icon{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  margin:0 auto 1rem;
+  background:linear-gradient(135deg,#dc2626,#f87171);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.2rem;
+  box-shadow:0 18px 40px rgba(220,38,38,.45);
+}
+
+/* animation */
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(18px) scale(.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* buttons spacing on mobile */
+@media(max-width:520px){
+  .delete-card{
+    padding:2rem 1.5rem;
+  }
+  form{
+    flex-direction:column;
+  }
+}
+</style>
 {% endblock %}

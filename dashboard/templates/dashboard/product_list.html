@@ -1,70 +1,214 @@
-{% extends 'base.html' %}
-{% block title %}Product Management{% endblock %}
+{% extends 'dashboard/base.html' %}
+{% block title %}Products — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold text-primary">
-            <i class="bi bi-bag"></i> Product Management
-        </h2>
-        <!-- ✅ Fixed: added "dashboard:" namespace -->
-        <a href="{% url 'dashboard:product_create' %}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Add Product
-        </a>
+<section class="container-fluid py-5">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">
+        🧴 Product Management
+      </h2>
+      <div class="text-muted small">
+        Manage your catalog, prices and stock levels.
+      </div>
     </div>
 
-    {% if products %}
-    <div class="table-responsive shadow-sm rounded-4">
-        <table class="table table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th scope="col">Image</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Stock</th>
-                    <th scope="col" class="text-center">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for product in products %}
-                <tr>
-                    <td>
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" alt="{{ product.name }}" width="70" height="70" class="rounded-3 shadow-sm">
-                        {% else %}
-                            <span class="text-muted">No image</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.category.name|default:"—" }}</td>
-                    <td>{{ product.price }} DT</td>
-                    <td>
-                        {% if product.stock > 0 %}
-                            <span class="badge bg-success">{{ product.stock }}</span>
-                        {% else %}
-                            <span class="badge bg-danger">Out of stock</span>
-                        {% endif %}
-                    </td>
-                    <td class="text-center">
-                        <!-- ✅ Fixed both edit & delete links -->
-                        <a href="{% url 'dashboard:product_edit' product.pk %}" class="btn btn-sm btn-warning me-2">
-                            <i class="bi bi-pencil-square"></i> Edit
-                        </a>
-                        <a href="{% url 'dashboard:product_delete' product.pk %}" class="btn btn-sm btn-danger">
-                            <i class="bi bi-trash"></i> Delete
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:product_create' %}" class="btn btn-success">
+        ➕ New product
+      </a>
+      <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+        ← Dashboard
+      </a>
     </div>
-    {% else %}
-        <div class="alert alert-info text-center rounded-4 shadow-sm">
-            <i class="bi bi-info-circle"></i> No products available yet.
-            <a href="{% url 'dashboard:product_create' %}" class="alert-link">Add your first product</a>.
-        </div>
-    {% endif %}
-</div>
+  </div>
+
+  {% if products %}
+
+  <!-- TABLE CARD -->
+  <div class="card glass-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle product-table mb-0">
+        <thead>
+          <tr>
+            <th style="width:90px;">Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for product in products %}
+          <tr>
+
+            <!-- IMAGE -->
+            <td>
+              {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}"
+                     class="product-thumb">
+              {% else %}
+                <div class="no-thumb">—</div>
+              {% endif %}
+            </td>
+
+            <!-- NAME -->
+            <td>
+              <div class="fw-semibold">{{ product.name }}</div>
+              <div class="small text-muted">ID {{ product.id }}</div>
+            </td>
+
+            <!-- CATEGORY -->
+            <td>
+              {{ product.category.name|default:"—" }}
+            </td>
+
+            <!-- PRICE -->
+            <td class="fw-bold">
+              {{ product.price }} DT
+            </td>
+
+            <!-- STOCK -->
+            <td>
+              {% if product.stock > 0 %}
+                <span class="badge bg-success badge-pill">
+                  {{ product.stock }} in stock
+                </span>
+              {% else %}
+                <span class="badge bg-danger badge-pill">
+                  Out of stock
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- ACTIONS -->
+            <td class="text-end">
+              <div class="btn-group">
+                <a href="{% url 'dashboard:product_edit' product.pk %}"
+                   class="btn btn-sm btn-outline-warning">
+                  ✏️
+                </a>
+                <a href="{% url 'dashboard:product_delete' product.pk %}"
+                   class="btn btn-sm btn-outline-danger">
+                  🗑
+                </a>
+              </div>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state">
+    <div class="empty-icon">🧴</div>
+    <h4>No products yet</h4>
+    <p class="text-muted">
+      Your catalog is empty. Start by adding your first product.
+    </p>
+    <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary mt-2">
+      Add first product
+    </a>
+  </div>
+
+  {% endif %}
+</section>
+
+<style>
+/* ===============================
+   PRODUCT LIST — BEAUTY
+================================ */
+
+.glass-card{
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.9),
+    rgba(248,250,252,.9)
+  );
+  backdrop-filter: blur(8px);
+  border-radius:20px;
+  box-shadow:0 25px 60px rgba(15,23,42,.15);
+  border:1px solid rgba(255,255,255,.6);
+  padding:0;
+}
+
+.product-table thead th{
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#64748b;
+  padding:1rem;
+  border-bottom:1px solid rgba(15,23,42,.08);
+}
+
+.product-table tbody td{
+  padding:1rem;
+  vertical-align:middle;
+}
+
+.product-table tbody tr{
+  transition: background .15s ease;
+}
+
+.product-table tbody tr:hover{
+  background:rgba(37,99,235,.04);
+}
+
+/* product image */
+.product-thumb{
+  width:64px;
+  height:64px;
+  object-fit:cover;
+  border-radius:12px;
+  box-shadow:0 6px 16px rgba(0,0,0,.12);
+}
+
+.no-thumb{
+  width:64px;
+  height:64px;
+  border-radius:12px;
+  background:rgba(15,23,42,.06);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#9ca3af;
+}
+
+/* badges */
+.badge-pill{
+  border-radius:999px;
+  padding:.35rem .6rem;
+  font-size:.72rem;
+}
+
+/* empty */
+.empty-state{
+  background:rgba(255,255,255,.88);
+  border-radius:22px;
+  padding:3rem 2rem;
+  text-align:center;
+  box-shadow:0 25px 60px rgba(15,23,42,.15);
+}
+
+.empty-icon{
+  font-size:3rem;
+  margin-bottom:.5rem;
+}
+
+@media(max-width:768px){
+  .product-table thead{
+    display:none;
+  }
+}
+</style>
 {% endblock %}

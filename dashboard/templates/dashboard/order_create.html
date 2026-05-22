@@ -1,117 +1,172 @@
-{% extends 'base.html' %}
+{% extends 'dashboard/base.html' %}
 {% load static %}
 
-{% block title %}Create Order{% endblock %}
+{% block title %}Create Order — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <h2 class="fw-bold text-primary mb-4">
-        <i class="bi bi-plus-circle"></i> Create New Order
-    </h2>
+<section class="container-fluid py-4">
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="card shadow-sm p-4 rounded-4 mb-4">
-            <h5 class="mb-3">Order Details</h5>
+  <!-- HEADER -->
+  <header class="mb-4">
+    <h2 class="fw-bold mb-1">➕ Create New Order</h2>
+    <p class="text-muted small">
+      Créez une commande manuellement et ajoutez des produits à la volée.
+    </p>
+  </header>
 
-            <!-- User Selection -->
-            <div class="mb-3">
-                <label for="id_user" class="form-label">Customer</label>
-                {{ form.user }}
-                {% if form.user.errors %}
-                    <div class="text-danger">{{ form.user.errors }}</div>
-                {% endif %}
-            </div>
+  <form method="post" novalidate>
+    {% csrf_token %}
 
-            <!-- Status Selection -->
-            <div class="mb-3">
-                <label for="id_status" class="form-label">Order Status</label>
-                {{ form.status }}
-                {% if form.status.errors %}
-                    <div class="text-danger">{{ form.status.errors }}</div>
-                {% endif %}
-            </div>
+    <!-- ORDER META -->
+    <div class="glass-card mb-4">
+      <h6 class="mb-3">🧾 Order details</h6>
 
-            <!-- Is Paid -->
-            <div class="form-check mb-3">
-                {{ form.is_paid }}
-                <label class="form-check-label" for="id_is_paid">Paid</label>
-                {% if form.is_paid.errors %}
-                    <div class="text-danger">{{ form.is_paid.errors }}</div>
-                {% endif %}
-            </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Customer</label>
+          {{ form.user }}
+          {% for e in form.user.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
         </div>
 
-        <!-- Order Items -->
-        <div class="card shadow-sm p-4 rounded-4 mb-4">
-            <h5 class="mb-3">Products</h5>
-            {{ formset.management_form }}
-            {% for form in formset %}
-                <div class="row align-items-end mb-3 border-bottom pb-2">
-                    <div class="col-md-5">
-                        <label class="form-label">Product</label>
-                        {{ form.product }}
-                        {% if form.product.errors %}
-                            <div class="text-danger">{{ form.product.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Quantity</label>
-                        {{ form.quantity }}
-                        {% if form.quantity.errors %}
-                            <div class="text-danger">{{ form.quantity.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Price</label>
-                        {{ form.price }}
-                        {% if form.price.errors %}
-                            <div class="text-danger">{{ form.price.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="col-md-1 text-end">
-                        {% if form.instance.pk %}
-                            <label>&nbsp;</label>
-                            {{ form.DELETE }}
-                        {% endif %}
-                    </div>
-                </div>
-            {% endfor %}
-
-            <button type="button" class="btn btn-outline-primary mb-3" id="add-item">
-                <i class="bi bi-plus-circle"></i> Add Another Product
-            </button>
+        <div class="col-md-4">
+          <label class="form-label">Status</label>
+          {{ form.status }}
+          {% for e in form.status.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
         </div>
 
-        <div class="d-flex justify-content-between">
-            <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to Orders
-            </a>
-            <button type="submit" class="btn btn-success">
-                <i class="bi bi-check-circle"></i> Create Order
-            </button>
+        <div class="col-md-2 d-flex align-items-end">
+          <div class="form-check">
+            {{ form.is_paid }}
+            <label class="form-check-label">Paid</label>
+          </div>
         </div>
-    </form>
-</div>
+      </div>
+    </div>
+
+    <!-- ORDER ITEMS -->
+    <div class="glass-card mb-4">
+      <h6 class="mb-3">🧴 Products</h6>
+
+      {{ formset.management_form }}
+
+      <div id="order-items-container">
+        {% for form in formset %}
+        <div class="order-item-form row g-2 align-items-end mb-3">
+          <div class="col-md-5">
+            <label class="form-label">Product</label>
+            {{ form.product }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Quantity</label>
+            {{ form.quantity }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Price</label>
+            {{ form.price }}
+          </div>
+          <div class="col-md-1 text-end">
+            {% if form.instance.pk %}
+              {{ form.DELETE }}
+            {% else %}
+              <button type="button" class="btn btn-sm btn-outline-danger remove-item">✕</button>
+            {% endif %}
+          </div>
+          {% for h in form.hidden_fields %}{{ h }}{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- EMPTY TEMPLATE -->
+      <div id="empty-form-template" class="d-none">
+        <div class="order-item-form row g-2 align-items-end mb-3">
+          <div class="col-md-5">
+            <label class="form-label">Product</label>
+            {{ formset.empty_form.product }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Quantity</label>
+            {{ formset.empty_form.quantity }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Price</label>
+            {{ formset.empty_form.price }}
+          </div>
+          <div class="col-md-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger remove-item">✕</button>
+          </div>
+          {% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}
+        </div>
+      </div>
+
+      <button type="button" id="add-item" class="btn btn-outline-primary mt-2">
+        ➕ Add product
+      </button>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="d-flex justify-content-between">
+      <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary">
+        ← Back to orders
+      </a>
+      <button type="submit" class="btn btn-success px-4">
+        ✔ Create order
+      </button>
+    </div>
+
+  </form>
+</section>
+
+<style>
+.glass-card{
+  background:rgba(255,255,255,.9);
+  border-radius:20px;
+  padding:1.6rem;
+  box-shadow:0 22px 60px rgba(15,23,42,.12);
+}
+
+.order-item-form{
+  padding:.75rem;
+  border-radius:14px;
+  background:rgba(255,255,255,.8);
+  box-shadow:0 10px 28px rgba(15,23,42,.08);
+}
+
+.form-label{
+  font-size:.75rem;
+  text-transform:uppercase;
+  font-weight:600;
+  color:#64748b;
+}
+</style>
 
 <script>
-    // Add JS to dynamically add extra order items (requires formset prefix)
-    document.getElementById("add-item").addEventListener("click", function() {
-        let totalForms = document.getElementById("id_form-TOTAL_FORMS");
-        let currentCount = parseInt(totalForms.value);
-        let formCopy = document.querySelectorAll(".row.align-items-end")[0].cloneNode(true);
+document.addEventListener('DOMContentLoaded', function () {
+  const container = document.getElementById('order-items-container');
+  const emptyTemplate = document.getElementById('empty-form-template');
+  const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
 
-        // Clear values
-        formCopy.querySelectorAll("input, select").forEach(function(input){
-            input.value = "";
-        });
+  document.getElementById('add-item').addEventListener('click', () => {
+    const index = parseInt(totalForms.value);
+    let html = emptyTemplate.innerHTML.replace(/__prefix__/g, index);
+    const node = document.createElement('div');
+    node.innerHTML = html;
+    container.appendChild(node.firstElementChild);
+    totalForms.value = index + 1;
+  });
 
-        // Update form index
-        formCopy.innerHTML = formCopy.innerHTML.replace(/form-0/g, `form-${currentCount}`);
-
-        totalForms.value = currentCount + 1;
-
-        document.querySelector(".card.shadow-sm .row.align-items-end").parentNode.appendChild(formCopy);
-    });
+  container.addEventListener('click', e => {
+    const btn = e.target.closest('.remove-item');
+    if (!btn) return;
+    const row = btn.closest('.order-item-form');
+    const del = row.querySelector('input[name$="-DELETE"]');
+    if (del) {
+      del.checked = true;
+      row.style.display = 'none';
+    } else {
+      row.remove();
+      totalForms.value = container.querySelectorAll('.order-item-form').length;
+    }
+  });
+});
 </script>
 {% endblock %}

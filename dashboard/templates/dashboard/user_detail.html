@@ -1,33 +1,238 @@
-{% extends 'base.html' %}
-{% block title %}User Details: {{ user.username }}{% endblock %}
+{% extends "dashboard/base.html" %}
+{% block title %}User: {{ user.username }} — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="card shadow-sm rounded-4 border-0">
-        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">
-                <i class="bi bi-eye"></i> User Details
-            </h4>
-            <a href="{% url 'dashboard:user_list' %}" class="btn btn-light btn-sm">
-                <i class="bi bi-arrow-left"></i> Back to Users
-            </a>
-        </div>
+<section class="container-fluid py-5 d-flex justify-content-center">
 
-        <div class="card-body p-4">
-            <p><strong>Username:</strong> {{ user.username }}</p>
-            <p><strong>Email:</strong> {{ user.email }}</p>
-            <p><strong>Staff:</strong> {{ user.is_staff|yesno:"Yes,No" }}</p>
-            <p><strong>Active:</strong> {{ user.is_active|yesno:"Yes,No" }}</p>
+  <div class="user-detail-card">
 
-            <div class="text-end mt-3">
-                <a href="{% url 'dashboard:user_edit' user.pk %}" class="btn btn-warning me-2">
-                    <i class="bi bi-pencil-square"></i> Edit
-                </a>
-                <a href="{% url 'dashboard:user_delete' user.pk %}" class="btn btn-danger">
-                    <i class="bi bi-trash"></i> Delete
-                </a>
-            </div>
+    <!-- HEADER -->
+    <div class="detail-header">
+      <div class="avatar-xl">
+        {{ user.username|slice:":1"|upper }}
+      </div>
+
+      <div class="header-meta">
+        <h3 class="mb-0">@{{ user.username }}</h3>
+        <div class="text-muted small">
+          User account details
         </div>
+      </div>
+
+      <a href="{% url 'dashboard:user_list' %}"
+         class="btn btn-outline-secondary btn-sm ms-auto">
+        <i class="bi bi-arrow-left"></i>
+      </a>
     </div>
-</div>
+
+    <!-- INFO GRID -->
+    <div class="info-grid">
+
+      <div class="info-item">
+        <span class="label">Email</span>
+        <span class="value">{{ user.email|default:"—" }}</span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Full name</span>
+        <span class="value">
+          {{ user.first_name }} {{ user.last_name|default:"" }}
+        </span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Staff</span>
+        {% if user.is_staff %}
+          <span class="badge badge-yes">Yes</span>
+        {% else %}
+          <span class="badge badge-no">No</span>
+        {% endif %}
+      </div>
+
+      <div class="info-item">
+        <span class="label">Active</span>
+        {% if user.is_active %}
+          <span class="badge badge-active">Active</span>
+        {% else %}
+          <span class="badge badge-inactive">Disabled</span>
+        {% endif %}
+      </div>
+
+      <div class="info-item">
+        <span class="label">Superuser</span>
+        {% if user.is_superuser %}
+          <span class="badge badge-danger">Admin</span>
+        {% else %}
+          <span class="badge badge-muted">No</span>
+        {% endif %}
+      </div>
+
+      <div class="info-item">
+        <span class="label">Joined</span>
+        <span class="value">
+          {{ user.date_joined|date:"Y-m-d H:i" }}
+        </span>
+      </div>
+
+      <div class="info-item">
+        <span class="label">Last login</span>
+        <span class="value">
+          {{ user.last_login|date:"Y-m-d H:i"|default:"Never" }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="detail-actions">
+      <a href="{% url 'dashboard:user_edit' user.pk %}"
+         class="btn btn-primary px-4">
+        <i class="bi bi-pencil-square me-1"></i> Edit user
+      </a>
+
+      <a href="{% url 'dashboard:user_delete' user.pk %}"
+         class="btn btn-outline-danger px-4">
+        <i class="bi bi-trash me-1"></i> Delete
+      </a>
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   USER DETAIL — PREMIUM DASHBOARD
+================================ */
+
+.user-detail-card{
+  width:100%;
+  max-width:900px;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.97),
+    rgba(248,250,252,.97)
+  );
+  border-radius:24px;
+  padding:2.6rem;
+  box-shadow:0 45px 90px rgba(15,23,42,.18);
+  animation: fadeUp .5s ease forwards;
+}
+
+/* header */
+.detail-header{
+  display:flex;
+  align-items:center;
+  gap:1.2rem;
+  margin-bottom:2.4rem;
+}
+
+.avatar-xl{
+  width:82px;
+  height:82px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#c99a24,#f6e9b1);
+  color:#082033;
+  font-size:2rem;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 14px 35px rgba(15,23,42,.25);
+}
+
+.header-meta h3{
+  font-family: "Playfair Display", serif;
+  font-weight:700;
+}
+
+/* grid */
+.info-grid{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap:1.4rem 2rem;
+}
+
+.info-item{
+  background:rgba(248,250,252,.85);
+  border:1px solid rgba(15,23,42,.06);
+  border-radius:14px;
+  padding:1rem 1.2rem;
+}
+
+.label{
+  display:block;
+  font-size:.72rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#6b7280;
+  margin-bottom:.25rem;
+}
+
+.value{
+  font-weight:600;
+  color:#0f172a;
+}
+
+/* badges */
+.badge{
+  padding:.35rem .6rem;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:700;
+}
+
+.badge-yes{
+  background:rgba(34,197,94,.18);
+  color:#166534;
+}
+
+.badge-no,
+.badge-muted{
+  background:rgba(107,114,128,.18);
+  color:#374151;
+}
+
+.badge-active{
+  background:rgba(59,130,246,.18);
+  color:#1e3a8a;
+}
+
+.badge-inactive{
+  background:rgba(239,68,68,.18);
+  color:#7f1d1d;
+}
+
+.badge-danger{
+  background:rgba(220,38,38,.2);
+  color:#7f1d1d;
+}
+
+/* actions */
+.detail-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:1rem;
+  margin-top:2.5rem;
+  padding-top:1.5rem;
+  border-top:1px solid rgba(15,23,42,.08);
+}
+
+/* animation */
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(22px) scale(.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* responsive */
+@media(max-width:768px){
+  .info-grid{
+    grid-template-columns:1fr;
+  }
+  .user-detail-card{
+    padding:2rem 1.5rem;
+  }
+}
+</style>
 {% endblock %}

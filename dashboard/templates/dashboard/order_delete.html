@@ -1,22 +1,146 @@
-{% extends 'base.html' %}
-{% block title %}Delete Order{% endblock %}
+{% extends 'dashboard/base.html' %}
+{% block title %}Delete Order — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5 text-center">
-    <h2 class="fw-bold text-danger mb-4">
-        <i class="bi bi-trash"></i> Delete Order
-    </h2>
+<section class="container-fluid py-5">
 
-    <p>Are you sure you want to delete order #{{ order.id }} placed by <strong>{{ order.user.username }}</strong>?</p>
+  <div class="confirm-wrapper">
 
-    <form method="POST">
+    <div class="confirm-card">
+
+      <!-- ICON -->
+      <div class="confirm-icon">
+        🗑️
+      </div>
+
+      <!-- TITLE -->
+      <h2 class="confirm-title">Delete Order</h2>
+      <p class="confirm-subtitle">
+        This action is <strong>irreversible</strong>.
+      </p>
+
+      <!-- DETAILS -->
+      <div class="confirm-details">
+        <div class="detail-row">
+          <span>Order ID</span>
+          <strong>#{{ order.id }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Customer</span>
+          <strong>{{ order.user.username }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Total</span>
+          <strong>{{ order.total_price }} TND</strong>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <form method="POST" class="confirm-actions">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger me-2">
-            <i class="bi bi-check-circle"></i> Yes, Delete
-        </button>
         <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary">
-            Cancel
+          Cancel
         </a>
-    </form>
-</div>
+        <button type="submit" class="btn btn-danger">
+          Yes, delete order
+        </button>
+      </form>
+
+      <!-- MICRO COPY -->
+      <p class="confirm-micro">
+        Tip: consider archiving instead of deleting for audit purposes.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   DELETE CONFIRM — PREMIUM
+================================ */
+
+.confirm-wrapper{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.confirm-card{
+  background:rgba(255,255,255,.92);
+  border-radius:22px;
+  padding:2.6rem 2.8rem;
+  max-width:460px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(15,23,42,.25);
+  animation: fadeUp .45s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(20px)}
+  to{opacity:1; transform:translateY(0)}
+}
+
+.confirm-icon{
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ef4444,#fca5a5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.4rem;
+  color:#7f1d1d;
+  margin:0 auto 1rem;
+  box-shadow:0 12px 30px rgba(239,68,68,.35);
+}
+
+.confirm-title{
+  font-size:1.6rem;
+  font-weight:800;
+  color:#7f1d1d;
+  margin-bottom:.25rem;
+}
+
+.confirm-subtitle{
+  color:#6b7280;
+  font-size:.95rem;
+}
+
+.confirm-details{
+  margin:1.5rem 0;
+  background:rgba(248,250,252,.9);
+  border-radius:14px;
+  padding:1rem 1.2rem;
+  text-align:left;
+  box-shadow:inset 0 0 0 1px rgba(15,23,42,.06);
+}
+
+.detail-row{
+  display:flex;
+  justify-content:space-between;
+  padding:.45rem 0;
+  font-size:.95rem;
+}
+
+.detail-row span{
+  color:#64748b;
+}
+
+.confirm-actions{
+  display:flex;
+  justify-content:center;
+  gap:1rem;
+  margin-top:1.6rem;
+}
+
+.confirm-micro{
+  margin-top:1.4rem;
+  font-size:.8rem;
+  color:#9ca3af;
+}
+</style>
 {% endblock %}

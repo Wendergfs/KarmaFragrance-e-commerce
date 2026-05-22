@@ -1,68 +1,218 @@
-{% extends 'base.html' %}
-{% block title %}User Management{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Users Management — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold text-primary">
-            <i class="bi bi-people"></i> Users Management
-        </h2>
-        <a href="{% url 'dashboard:user_create' %}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Add User
-        </a>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<section class="container-fluid py-4">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-semibold mb-0">👥 Users</h2>
+      <div class="text-muted small">
+        Manage accounts, roles and activation status.
+      </div>
     </div>
 
-    {% if users %}
-        <div class="table-responsive shadow-sm rounded-4">
-            <table class="table table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>#</th>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Staff</th>
-                        <th>Active</th>
-                        <th class="text-center">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for user in users %}
-                        <tr>
-                            <td>{{ user.id }}</td>
-                            <td>{{ user.username }}</td>
-                            <td>{{ user.email }}</td>
-                            <td>
-                                {% if user.is_staff %}
-                                    <span class="badge bg-success">Yes</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">No</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if user.is_active %}
-                                    <span class="badge bg-success">Yes</span>
-                                {% else %}
-                                    <span class="badge bg-danger">No</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-center">
-                                <a href="{% url 'dashboard:user_edit' user.pk %}" class="btn btn-sm btn-warning me-2">
-                                    <i class="bi bi-pencil-square"></i> Edit
-                                </a>
-                                <a href="{% url 'dashboard:user_delete' user.pk %}" class="btn btn-sm btn-danger">
-                                    <i class="bi bi-trash"></i> Delete
-                                </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <div class="alert alert-info text-center rounded-4 shadow-sm">
-            <i class="bi bi-info-circle"></i> No users found.
-            <a href="{% url 'dashboard:user_create' %}" class="alert-link">Add your first user</a>.
-        </div>
-    {% endif %}
-</div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:user_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add user
+      </a>
+      <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- CARD -->
+  <div class="card users-card border-0">
+    <div class="card-body p-0">
+
+      {% if users %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Email</th>
+              <th class="text-center">Staff</th>
+              <th class="text-center">Active</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td class="text-muted">{{ user.id }}</td>
+
+              <!-- USER -->
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="avatar">
+                    {{ user.username|slice:":1"|upper }}
+                  </div>
+                  <div>
+                    <div class="fw-semibold">@{{ user.username }}</div>
+                    {% if user.first_name or user.last_name %}
+                      <div class="small text-muted">
+                        {{ user.first_name }} {{ user.last_name }}
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+
+              <!-- EMAIL -->
+              <td class="text-muted">
+                {{ user.email|default:"—" }}
+              </td>
+
+              <!-- STAFF -->
+              <td class="text-center">
+                {% if user.is_staff %}
+                  <span class="badge badge-yes">Yes</span>
+                {% else %}
+                  <span class="badge badge-no">No</span>
+                {% endif %}
+              </td>
+
+              <!-- ACTIVE -->
+              <td class="text-center">
+                {% if user.is_active %}
+                  <span class="badge badge-active">Active</span>
+                {% else %}
+                  <span class="badge badge-inactive">Disabled</span>
+                {% endif %}
+              </td>
+
+              <!-- ACTIONS -->
+              <td class="text-end">
+                <a href="{% url 'dashboard:user_edit' user.pk %}"
+                   class="btn btn-sm btn-outline-primary me-1"
+                   title="Edit">
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+                <a href="{% url 'dashboard:user_delete' user.pk %}"
+                   class="btn btn-sm btn-outline-danger"
+                   title="Delete">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% else %}
+      <!-- EMPTY STATE -->
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h5>No users found</h5>
+        <p class="text-muted">
+          Start by creating your first user.
+        </p>
+        <a href="{% url 'dashboard:user_create' %}" class="btn btn-primary">
+          Add user
+        </a>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   USERS MANAGEMENT — BEAUTY
+================================ */
+
+.users-card{
+  border-radius:20px;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.96),
+    rgba(248,250,252,.96)
+  );
+  backdrop-filter: blur(10px);
+  box-shadow:0 30px 80px rgba(15,23,42,.08);
+}
+
+/* table head */
+.table thead th{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:#6b7280;
+  background:rgba(248,250,252,.85);
+  border-bottom:1px solid rgba(15,23,42,.06);
+}
+
+/* hover */
+.table tbody tr{
+  transition: background .15s ease;
+}
+.table tbody tr:hover{
+  background:rgba(59,130,246,.035);
+}
+
+/* avatar */
+.avatar{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#c99a24,#f6e9b1);
+  color:#082033;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 18px rgba(15,23,42,.18);
+}
+
+/* badges */
+.badge{
+  padding:.35rem .6rem;
+  border-radius:999px;
+  font-size:.75rem;
+  font-weight:700;
+}
+
+.badge-yes{
+  background:rgba(34,197,94,.18);
+  color:#166534;
+}
+
+.badge-no{
+  background:rgba(107,114,128,.18);
+  color:#374151;
+}
+
+.badge-active{
+  background:rgba(59,130,246,.18);
+  color:#1e3a8a;
+}
+
+.badge-inactive{
+  background:rgba(239,68,68,.18);
+  color:#7f1d1d;
+}
+
+/* empty */
+.empty-state{
+  text-align:center;
+  padding:4rem 2rem;
+}
+
+.empty-icon{
+  font-size:3rem;
+  margin-bottom:.6rem;
+}
+</style>
 {% endblock %}

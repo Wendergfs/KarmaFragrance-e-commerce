@@ -1,17 +1,172 @@
-{% extends 'base.html' %}
-{% block title %}{{ title }}{% endblock %}
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ title }} — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <h3 class="fw-bold mb-4">{{ title }}</h3>
+<section class="container-fluid py-5">
 
-    <form method="POST" enctype="multipart/form-data" class="shadow p-4 bg-light rounded">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="d-flex justify-content-between mt-3">
-            <a href="{% url 'product_list' %}" class="btn btn-secondary">Back</a>
-            <button type="submit" class="btn btn-success">{{ title }}</button>
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h2 class="fw-bold mb-1">🧴 {{ title }}</h2>
+    <div class="text-muted small">
+      Manage your product information, pricing and stock.
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="card glass-card p-4">
+
+      <!-- GRID -->
+      <div class="row g-4">
+
+        <!-- LEFT -->
+        <div class="col-lg-8">
+
+          <div class="mb-3">
+            <label class="form-label">Product name</label>
+            {{ form.name }}
+            {% for err in form.name.errors %}
+              <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+            {% for err in form.description.errors %}
+              <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Category</label>
+              {{ form.category }}
+              {% for err in form.category.errors %}
+                <div class="text-danger small">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Price (DT)</label>
+              {{ form.price }}
+              {% for err in form.price.errors %}
+                <div class="text-danger small">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Stock</label>
+              {{ form.stock }}
+              {% for err in form.stock.errors %}
+                <div class="text-danger small">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
         </div>
-    </form>
-</div>
+
+        <!-- RIGHT -->
+        <div class="col-lg-4">
+
+          <div class="image-upload">
+            <label class="form-label">Product image</label>
+
+            {% if form.instance.image %}
+              <img src="{{ form.instance.image.url }}" class="preview-img mb-2">
+            {% else %}
+              <div class="preview-placeholder">No image</div>
+            {% endif %}
+
+            {{ form.image }}
+            {% for err in form.image.errors %}
+              <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="d-flex justify-content-between align-items-center mt-4">
+        <a href="{% url 'dashboard:product_list' %}"
+           class="btn btn-outline-secondary">
+          ← Back to products
+        </a>
+
+        <button type="submit" class="btn btn-success px-4">
+          💾 {{ title }}
+        </button>
+      </div>
+
+    </div>
+  </form>
+</section>
+
+<style>
+/* ===============================
+   PRODUCT FORM — BEAUTY
+================================ */
+
+.glass-card{
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.95),
+    rgba(248,250,252,.95)
+  );
+  backdrop-filter: blur(8px);
+  border-radius:22px;
+  box-shadow:0 30px 70px rgba(15,23,42,.18);
+  border:1px solid rgba(255,255,255,.7);
+}
+
+/* inputs */
+.form-label{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-weight:700;
+  color:#475569;
+}
+
+input, select, textarea{
+  border-radius:12px !important;
+  padding:.65rem .75rem !important;
+  border:1px solid rgba(15,23,42,.12) !important;
+}
+
+input:focus, select:focus, textarea:focus{
+  border-color:#2563eb !important;
+  box-shadow:0 0 0 3px rgba(37,99,235,.15) !important;
+}
+
+/* image */
+.image-upload{
+  background:rgba(15,23,42,.03);
+  border-radius:16px;
+  padding:1rem;
+  border:1px dashed rgba(15,23,42,.15);
+}
+
+.preview-img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  border-radius:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+
+.preview-placeholder{
+  width:100%;
+  height:220px;
+  border-radius:14px;
+  background:rgba(15,23,42,.06);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#64748b;
+  font-size:.9rem;
+  margin-bottom:.5rem;
+}
+</style>
 {% endblock %}

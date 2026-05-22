@@ -1,23 +1,123 @@
-{% extends 'base.html' %}
-{% block title %}Delete User{% endblock %}
+{% extends "dashboard/base.html" %}
+{% block title %}Delete User — Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-5 text-center">
-    <div class="card shadow-sm border-0 rounded-4 p-4">
-        <h3 class="mb-3 text-danger">
-            <i class="bi bi-exclamation-triangle"></i> Confirm Deletion
-        </h3>
-        <p>Are you sure you want to delete <strong>{{ user.username }}</strong>?</p>
+<section class="container-fluid py-5 d-flex justify-content-center align-items-center">
 
-        <form method="POST">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger me-3">
-                <i class="bi bi-trash"></i> Yes, Delete
-            </button>
-            <a href="{% url 'dashboard:user_list' %}" class="btn btn-secondary">
-                Cancel
-            </a>
-        </form>
+  <div class="delete-user-card">
+
+    <!-- ICON -->
+    <div class="danger-icon">
+      👤
     </div>
-</div>
+
+    <!-- TITLE -->
+    <h2 class="fw-bold text-danger mb-2">
+      Delete user
+    </h2>
+
+    <!-- MESSAGE -->
+    <p class="text-muted mb-2">
+      You are about to permanently delete the account:
+    </p>
+
+    <div class="username-box">
+      @{{ user.username }}
+    </div>
+
+    <div class="alert alert-warning small mt-3">
+      ⚠️ This action is <strong>irreversible</strong>.  
+      The user will lose access permanently and all related data may be affected.
+    </div>
+
+    <!-- ACTIONS -->
+    <form method="POST" class="d-flex justify-content-center gap-3 mt-4">
+      {% csrf_token %}
+
+      <a href="{% url 'dashboard:user_list' %}"
+         class="btn btn-outline-secondary px-4">
+        Cancel
+      </a>
+
+      <button type="submit"
+              class="btn btn-danger px-4">
+        Delete permanently
+      </button>
+    </form>
+
+  </div>
+
+</section>
+
+<style>
+/* ===============================
+   USER DELETE — PREMIUM DASHBOARD
+================================ */
+
+.delete-user-card{
+  max-width:520px;
+  width:100%;
+  padding:3rem 2.6rem;
+  border-radius:28px;
+  text-align:center;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.97),
+    rgba(248,250,252,.97)
+  );
+  backdrop-filter: blur(10px);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 45px 90px rgba(15,23,42,.28);
+  animation: fadeUp .6s ease forwards;
+}
+
+/* icon */
+.danger-icon{
+  width:96px;
+  height:96px;
+  margin:0 auto 1.3rem;
+  border-radius:50%;
+  background:linear-gradient(135deg,#dc2626,#f87171);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.3rem;
+  box-shadow:0 18px 40px rgba(220,38,38,.45);
+}
+
+/* username highlight */
+.username-box{
+  display:inline-block;
+  padding:.65rem 1.2rem;
+  border-radius:14px;
+  background:rgba(220,38,38,.08);
+  color:#7f1d1d;
+  font-weight:800;
+  font-size:1rem;
+  margin-bottom:.4rem;
+}
+
+/* animation */
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(22px) scale(.97);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+/* responsive */
+@media(max-width:520px){
+  .delete-user-card{
+    padding:2rem 1.5rem;
+  }
+  form{
+    flex-direction:column;
+  }
+}
+</style>
 {% endblock %}

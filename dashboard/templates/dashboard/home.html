@@ -1,70 +1,274 @@
 {% extends "dashboard/base.html" %}
-{% load static %}
-
-{% block title %}Dashboard Home{% endblock %}
+{% block title %}Dashboard — Overview{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <h2 class="mb-4 fw-semibold">📊 Dashboard Overview</h2>
+<section>
 
-    <div class="row g-4">
-        <!-- Products -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="card-title text-muted mb-1">Products</h5>
-                        <h3 class="fw-bold text-primary">{{ product_count }}</h3>
-                    </div>
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:50px; height:50px;">
-                        🧴
-                    </div>
-                </div>
-                <a href="{% url 'product_list' %}" class="text-decoration-none text-center d-block py-2 border-top text-primary fw-semibold">View Products →</a>
-            </div>
-        </div>
+  <!-- HEADER -->
+  <header class="mb-4">
+    <h2 class="fw-bold mb-1">📊 Dashboard Overview</h2>
+    <p class="text-muted small">
+      Vue globale de l’activité, statistiques clés et accès rapides.
+    </p>
+  </header>
 
-        <!-- Orders -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="card-title text-muted mb-1">Orders</h5>
-                        <h3 class="fw-bold text-success">{{ order_count }}</h3>
-                    </div>
-                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width:50px; height:50px;">
-                        📦
-                    </div>
-                </div>
-                <a href="{% url 'order_list' %}" class="text-decoration-none text-center d-block py-2 border-top text-success fw-semibold">View Orders →</a>
-            </div>
+  <!-- STATS -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <span>Produits</span>
+          <h3>{{ product_count|default:total_products }}</h3>
+          <a href="{% url 'dashboard:product_list' %}" class="stat-link">Voir les produits →</a>
         </div>
-
-        <!-- Users -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="card-title text-muted mb-1">Users</h5>
-                        <h3 class="fw-bold text-info">{{ user_count }}</h3>
-                    </div>
-                    <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width:50px; height:50px;">
-                        👤
-                    </div>
-                </div>
-                <a href="users" class="text-decoration-none text-center d-block py-2 border-top text-info fw-semibold">View Users →</a>
-            </div>
-        </div>
+        <i class="fas fa-spray-can"></i>
+      </div>
     </div>
 
-    <!-- Optional Section: Recent Activity -->
-    <div class="mt-5">
-        <h4 class="fw-semibold mb-3">🕓 Recent Activity</h4>
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <p class="text-muted">Coming soon: quick stats about recent orders, top-selling products, and new users.</p>
-            </div>
+    <div class="col-md-4">
+      <div class="stat-card success">
+        <div>
+          <span>Commandes</span>
+          <h3>{{ order_count|default:total_orders }}</h3>
+          <a href="{% url 'dashboard:order_list' %}" class="stat-link">Voir les commandes →</a>
         </div>
+        <i class="fas fa-box"></i>
+      </div>
     </div>
-</div>
+
+    <div class="col-md-4">
+      <div class="stat-card info">
+        <div>
+          <span>Utilisateurs</span>
+          <h3>{{ user_count|default:total_users }}</h3>
+          <a href="{% url 'dashboard:user_list' %}" class="stat-link">Voir les utilisateurs →</a>
+        </div>
+        <i class="fas fa-users"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="row g-4">
+
+    <!-- LEFT -->
+    <div class="col-lg-8">
+
+      <!-- CHART -->
+      <div class="glass-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <h6 class="mb-0">📈 Activité des commandes (24h)</h6>
+            <span class="text-muted small">Nombre de commandes par heure</span>
+          </div>
+          <span class="badge bg-light text-dark">
+            Total : {{ order_count|default:total_orders }}
+          </span>
+        </div>
+
+        <div style="height:260px;">
+          <canvas id="ordersHourlyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- RECENT ORDERS -->
+      <div class="glass-card">
+        <h6 class="mb-3">🕓 Dernières commandes</h6>
+
+        {% if recent_orders %}
+          <ul class="list-unstyled">
+            {% for order in recent_orders %}
+              <li class="order-item">
+                <div>
+                  <strong>Commande #{{ order.id }}</strong>
+                  <div class="small text-muted">
+                    {{ order.user.username }} — {{ order.created_at|date:"Y-m-d H:i" }}
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold">{{ order.total_price }} TND</div>
+                  {% if order.status == "completed" %}
+                    <span class="badge bg-success">Completed</span>
+                  {% elif order.status == "pending" %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ order.status }}</span>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small">Aucune commande récente.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-lg-4">
+
+      <!-- TOP PRODUCTS -->
+      <div class="glass-card mb-4">
+        <h6 class="mb-3">🔥 Top produits (30 jours)</h6>
+
+        {% if top_products %}
+          <ul class="list-unstyled small">
+            {% for t in top_products %}
+              <li class="d-flex justify-content-between py-2 border-bottom">
+                <span>{{ t.product_name }}</span>
+                <strong>{{ t.total_qty }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small">Aucune donnée.</p>
+        {% endif %}
+      </div>
+
+      <!-- QUICK LINKS -->
+      <div class="glass-card">
+        <h6 class="mb-3">⚡ Actions rapides</h6>
+
+        <div class="quick-links">
+          <a href="{% url 'dashboard:product_create' %}" class="quick-link">
+            <i class="fas fa-plus"></i>
+            <span>Ajouter un produit</span>
+          </a>
+
+          <a href="{% url 'dashboard:order_create' %}" class="quick-link">
+            <i class="fas fa-file-invoice"></i>
+            <span>Créer une commande</span>
+          </a>
+
+          <a href="{% url 'dashboard:user_list' %}" class="quick-link">
+            <i class="fas fa-user-cog"></i>
+            <span>Gérer les utilisateurs</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+/* ================= STATS ================= */
+.stat-card{
+  background:linear-gradient(135deg,#ffffff,#f9fafb);
+  border-radius:20px;
+  padding:1.6rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 18px 44px rgba(15,23,42,.1);
+}
+
+.stat-card span{
+  font-size:.75rem;
+  text-transform:uppercase;
+  color:#64748b;
+}
+
+.stat-card h3{
+  margin:.2rem 0 .4rem;
+  font-weight:800;
+}
+
+.stat-link{
+  font-size:.8rem;
+  color:#64748b;
+  text-decoration:none;
+}
+
+.stat-link:hover{ text-decoration:underline; }
+
+.stat-card i{
+  font-size:2rem;
+  color:#c99a24;
+}
+
+.stat-card.success i{ color:#22c55e; }
+.stat-card.info i{ color:#0ea5e9; }
+
+/* ================= GLASS ================= */
+.glass-card{
+  background:rgba(255,255,255,.85);
+  border-radius:20px;
+  padding:1.6rem;
+  box-shadow:0 22px 60px rgba(15,23,42,.12);
+}
+
+/* ================= ORDERS ================= */
+.order-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:.75rem 0;
+  border-bottom:1px solid rgba(15,23,42,.06);
+}
+
+.order-item:last-child{ border-bottom:none; }
+
+/* ================= QUICK LINKS ================= */
+.quick-links{
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+}
+
+.quick-link{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  padding:.6rem .8rem;
+  border-radius:12px;
+  background:rgba(255,255,255,.9);
+  text-decoration:none;
+  color:#0f172a;
+  box-shadow:0 8px 20px rgba(15,23,42,.08);
+  transition:.2s ease;
+}
+
+.quick-link:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 32px rgba(15,23,42,.14);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function(){
+  fetch("{% url 'dashboard:orders_hourly_data' %}")
+    .then(r => r.json())
+    .then(json => {
+      const ctx = document.getElementById('ordersHourlyChart');
+      if(!ctx) return;
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: json.labels || [],
+          datasets: [{
+            data: json.data || [],
+            backgroundColor: 'rgba(37,99,235,.85)',
+            borderRadius: 8,
+            barPercentage: .6
+          }]
+        },
+        options: {
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{ legend:{display:false} },
+          scales:{
+            x:{ grid:{display:false} },
+            y:{ beginAtZero:true }
+          }
+        }
+      });
+    });
+})();
+</script>
 {% endblock %}
