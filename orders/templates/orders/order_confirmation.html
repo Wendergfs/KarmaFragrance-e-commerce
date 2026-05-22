@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Thank you for your order!</h2>
+    <p>Your order #{{ order.id }} has been successfully placed.</p>
+
+    <h4>Order Details:</h4>
+    <ul class="list-group mb-3">
+        {% for item in order.items.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ item.product.name }} (x{{ item.quantity }})
+                <span>${{ item.total_price }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h4>Total: ${{ order.total_price }}</h4>
+    <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">Continue Shopping</a>
+</div>
+{% endblock %}

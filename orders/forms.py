@@ -1,20 +1,28 @@
+# orders/forms.py
 from django import forms
 from django.forms import inlineformset_factory
 from .models import Order, OrderItem
 from django.contrib.auth import get_user_model
-from products.models import Product
 
 User = get_user_model()
 
-# Main Order form
+# orders/forms.py
+from django import forms
+from django.forms import inlineformset_factory
+from .models import Order, OrderItem
+
 class OrderForm(forms.ModelForm):
     class Meta:
         model = Order
-        fields = ['user', 'is_paid']  # Only fields that exist in Order
+        # inclure le status pour pouvoir le modifier
+        fields = ['user', 'status', 'is_paid']
         widgets = {
             'user': forms.Select(attrs={'class': 'form-select'}),
+            'status': forms.Select(attrs={'class': 'form-select'}),
             'is_paid': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+
 
 # OrderItem form for inline formset
 class OrderItemForm(forms.ModelForm):

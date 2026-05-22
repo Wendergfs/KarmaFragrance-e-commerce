@@ -1,0 +1,28 @@
+<h1>Update Order</h1>
+<form method="post">{% csrf_token %}
+  User:
+  <select name="user">
+    {% for user in users %}
+      <option value="{{ user.id }}" {% if order.user.id == user.id %}selected{% endif %}>{{ user.username }}</option>
+    {% endfor %}
+  </select><br>
+
+  Product:
+  <select name="product">
+    {% for product in products %}
+      <option value="{{ product.id }}" {% if order.product.id == product.id %}selected{% endif %}>{{ product.name }}</option>
+    {% endfor %}
+  </select><br>
+
+  Quantity: <input type="number" name="quantity" value="{{ order.quantity }}"><br>
+
+  Status:
+  <select name="status">
+    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+    <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+    <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+  </select><br>
+
+  <button type="submit">Update</button>
+</form>
+<a href="{% url 'order_list' %}">Back to list</a>
